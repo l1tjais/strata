@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/app_state/app_view_model.dart';
+import '../theme/strata_themes.dart';
 
 Future<void> showUpdateSheet(BuildContext context, AppViewModel viewModel) {
   return showModalBottomSheet<void>(
@@ -22,7 +23,7 @@ class _UpdateSheetContent extends StatelessWidget {
       listenable: viewModel,
       builder: (context, _) {
         final theme = Theme.of(context);
-        final scheme = theme.colorScheme;
+        final palette = context.strataPalette;
         final release = viewModel.availableRelease;
         final status = viewModel.updateStatus;
 
@@ -76,13 +77,13 @@ class _UpdateSheetContent extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: 0.15),
+                          color: palette.accent.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           'NEW UPDATE',
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.primary,
+                            color: palette.accent,
                           ),
                         ),
                       ),
@@ -110,14 +111,14 @@ class _UpdateSheetContent extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: scheme.secondaryContainer,
+                          color: palette.cardAlt,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: scheme.outline),
+                          border: Border.all(color: palette.border),
                         ),
                         child: Text(
                           release.changelog,
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurface,
+                            color: palette.textPrimary,
                           ),
                         ),
                       ),
@@ -132,7 +133,7 @@ class _UpdateSheetContent extends StatelessWidget {
                             ? viewModel.downloadProgress
                             : null,
                         minHeight: 8,
-                        backgroundColor: scheme.secondaryContainer,
+                        backgroundColor: palette.cardAlt,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -146,7 +147,7 @@ class _UpdateSheetContent extends StatelessWidget {
                     Text(
                       'Allow Strata to install updates in Android settings, then tap Install again.',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.primary,
+                        color: palette.accent,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -155,7 +156,7 @@ class _UpdateSheetContent extends StatelessWidget {
                     Text(
                       viewModel.updateError!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.error,
+                        color: palette.coral,
                       ),
                     ),
                     const SizedBox(height: 12),

@@ -33,11 +33,10 @@ class _StrataAppState extends State<StrataApp> {
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
-        final themeData = widget.viewModel.activeTheme.toThemeData();
         return MaterialApp.router(
           title: 'Strata',
           debugShowCheckedModeBanner: false,
-          theme: themeData,
+          theme: widget.viewModel.resolvedThemeData,
           themeAnimationDuration: const Duration(milliseconds: 220),
           routerConfig: _router,
         );

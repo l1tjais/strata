@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'data/repositories/life_data_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/update_repository.dart';
 import 'data/services/local_database_service.dart';
@@ -15,18 +16,20 @@ Future<void> main() async {
   try {
     await databaseService.initialize();
   } catch (_) {
-    // Allow app startup even if SQLite initialization fails unexpectedly.
+    // Allow app startup gracefully if SQLite fails unexpectedly.
   }
 
   final settingsRepository = SettingsRepository(preferencesService);
+  final lifeDataRepository = LifeDataRepository(databaseService: databaseService);
   final updateRepository = UpdateRepository();
+
   final viewModel = AppViewModel(
     settingsRepository: settingsRepository,
     updateRepository: updateRepository,
+    lifeDataRepository: lifeDataRepository,
   );
 
   runApp(StrataApp(viewModel: viewModel));
 
-  // Non-blocking startup metadata & silent GitHub release check.
   await viewModel.initialize();
 }
