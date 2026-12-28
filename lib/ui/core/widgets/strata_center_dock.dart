@@ -23,10 +23,6 @@ class StrataCenterDock extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final palette = context.strataPalette;
 
-    // Center Dock holds 5 slots: [Today, slot1, +, slot2, slot3].
-    // Up to 3 enabled pillars fill slots 1..3 (so Relationships stays reachable
-    // from Today's header & 2x2 grid, and promotes into the dock if an earlier
-    // pillar is toggled off).
     final dockModules = enabledModules.take(3).toList(growable: false);
     final leftSlot = dockModules.isNotEmpty ? dockModules[0] : null;
     final rightSlot1 = dockModules.length > 1 ? dockModules[1] : null;
@@ -143,26 +139,36 @@ class _DockTab extends StatelessWidget {
         onTap();
       },
       borderRadius: BorderRadius.circular(14),
-      child: Center(
-        child: AnimatedScale(
-          scale: selected ? 1.04 : 1.0,
-          duration: const Duration(milliseconds: 160),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(selected ? selectedIcon : icon, size: 22, color: color),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                ),
-              ),
-            ],
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            width: selected ? 20 : 0,
+            height: 3,
+            margin: const EdgeInsets.only(bottom: 5),
+            decoration: BoxDecoration(
+              color: selected ? activeColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
-        ),
+          AnimatedScale(
+            scale: selected ? 1.08 : 1.0,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutBack,
+            child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -194,8 +200,9 @@ class _CenterPlusButtonState extends State<_CenterPlusButton> {
         : const Color(0xFF111318);
 
     return AnimatedScale(
-      scale: _pressed ? 0.92 : 1.0,
-      duration: const Duration(milliseconds: 130),
+      scale: _pressed ? 0.90 : 1.0,
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutBack,
       child: GestureDetector(
         onTapDown: (_) => setState(() => _pressed = true),
         onTapCancel: () => setState(() => _pressed = false),

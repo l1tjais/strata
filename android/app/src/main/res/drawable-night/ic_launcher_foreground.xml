@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Quiet twilight stars -->
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FDE68A"
+        android:pathData="M34,34a1.6,1.6 0,1 0,0.01 0z" />
+    <path
+        android:fillAlpha="0.7"
+        android:fillColor="#FDE68A"
+        android:pathData="M73,30a1.3,1.3 0,1 0,0.01 0z" />
+    <!-- Soft sunset glow -->
+    <path
+        android:fillAlpha="0.28"
+        android:fillColor="#F43F5E"
+        android:pathData="M54,36a23,23 0,1 0,0.01 0z" />
+    <!-- Setting sun disc dipping into horizon -->
+    <path android:pathData="M54,42a17,17 0,1 0,0.01 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="74"
+                android:startX="54"
+                android:startY="42"
+                android:type="linear">
+                <item android:color="#FB923C" android:offset="0" />
+                <item android:color="#F43F5E" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Deep twilight Strata horizon bands -->
+    <path
+        android:fillColor="#3E5185"
+        android:pathData="M24,57h60c2.2,0 4,1.8 4,4s-1.8,4 -4,4H24c-2.2,0 -4,-1.8 -4,-4s1.8,-4 4,-4z" />
+    <path
+        android:fillColor="#2A375D"
+        android:pathData="M28,67h52c2.2,0 4,1.8 4,4s-1.8,4 -4,4H28c-2.2,0 -4,-1.8 -4,-4s1.8,-4 4,-4z" />
+    <path
+        android:fillColor="#1A233D"
+        android:pathData="M34,77h40c1.9,0 3.5,1.6 3.5,3.5S75.9,84 74,84H34c-1.9,0 -3.5,-1.6 -3.5,-3.5S32.1,77 34,77z" />
+</vector>

@@ -16,6 +16,31 @@ import '../../features/settings/views/theme_studio_screen.dart';
 import '../widgets/quick_capture_sheet.dart';
 import '../widgets/strata_center_dock.dart';
 
+CustomTransitionPage<void> _strataTabPage(
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 190),
+    reverseTransitionDuration: const Duration(milliseconds: 160),
+    child: child,
+    transitionsBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.015),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 GoRouter createAppRouter(AppViewModel appViewModel) {
   return GoRouter(
     initialLocation: appViewModel.settings.hasCompletedOnboarding
@@ -55,32 +80,37 @@ GoRouter createAppRouter(AppViewModel appViewModel) {
         routes: [
           GoRoute(
             path: '/today',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: TodayScreen(viewModel: appViewModel),
+            pageBuilder: (context, state) => _strataTabPage(
+              state,
+              TodayScreen(viewModel: appViewModel),
             ),
           ),
           GoRoute(
             path: '/mind',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: MindScreen(viewModel: appViewModel),
+            pageBuilder: (context, state) => _strataTabPage(
+              state,
+              MindScreen(viewModel: appViewModel),
             ),
           ),
           GoRoute(
             path: '/body',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: BodyScreen(viewModel: appViewModel),
+            pageBuilder: (context, state) => _strataTabPage(
+              state,
+              BodyScreen(viewModel: appViewModel),
             ),
           ),
           GoRoute(
             path: '/money',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: MoneyScreen(viewModel: appViewModel),
+            pageBuilder: (context, state) => _strataTabPage(
+              state,
+              MoneyScreen(viewModel: appViewModel),
             ),
           ),
           GoRoute(
             path: '/relationships',
-            pageBuilder: (context, state) => NoTransitionPage(
-              child: RelationshipsScreen(viewModel: appViewModel),
+            pageBuilder: (context, state) => _strataTabPage(
+              state,
+              RelationshipsScreen(viewModel: appViewModel),
             ),
           ),
         ],

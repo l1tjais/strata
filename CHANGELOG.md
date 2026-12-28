@@ -2,6 +2,21 @@
 
 All release notes are written in plain, everyday language so you always know what changed at a glance.
 
+## v0.3.0
+
+Strata comes alive with a new **Sunrise / Sunset emblem**, smoother 120Hz motion, finger-scrubbing graphs, an upgraded first-time setup, and your first complete working pillar — **Mind**.
+
+### Added & Upgraded
+- **Living Sunrise / Sunset logo & app icon:** A layered horizon sun emblem that glows golden **Sunrise** during the day (06:00–19:00) and shifts into coral-twilight **Sunset** at night — inside the app and on your Android launcher icon (adapting to Android light/dark mode).
+- **Smoother animations & transitions:** Refined 120Hz-ready fade and glide transitions between tabs, staggered card entrances, rolling KPI numbers, animated progress bars, springy checkmarks, and an active indicator gliding across the bottom dock.
+- **Interactive finger-scrubbing graphs:** Upgraded **Body** weight trend and **Money** cash-flow charts to silky smooth curves with dashed gridlines, goal lines, subtle gradient fills, raw daily scale dots, and tap-or-drag scrubbing with gentle haptic ticks.
+- **Elevated "Get to Know Me" setup:** Features a rising horizon emblem as you advance through each step, a smooth progress bar, icon-rich goal and screen-trap cards, and a **Live Preview** card inside Theme Selection.
+- **Real working Mind pillar (3 focused views):**
+  - **Focus:** Connect **Android Usage Access** once to see real daily phone time, short-form video time, and your top apps — all 100% locally. Includes a live **Focus Session timer** (`15m / 25m / 45m / 60m`), a **5-second Pause Guard**, **PC / TV time logging**, an interactive 7-day bar chart, and your editable **Instead of Scrolling** real-life menu.
+  - **Habits & Plans:** Real Morning / Daytime / Evening habits with **forgiving 7-day flow** (1 automatic Grace Day every week), plus your editable **Connected Life Pyramid** (*Vision → Quarter → Active*) and **Unstick Me** helper that drops a 10-minute step straight into Today.
+  - **Journal:** Private offline **Brain Dump** tagged with your energy level and instant offline search.
+- **Smarter Quick Capture routing:** Typing PC/TV entries (like `"90m PC gaming"`) or notes from the center **`+`** button now automatically saves them into Mind's screen-time log or Journal.
+
 ## v0.2.0
 
 A complete ground-up visual redesign built around your feedback — cleaner, more lively, and unmistakably yours.

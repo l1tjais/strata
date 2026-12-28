@@ -14,14 +14,18 @@ class LocalDatabaseService {
     final dbPath = p.join(databasesPath, 'strata_local.db');
     _database = await openDatabase(
       dbPath,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await _createV1Tables(db);
         await _createV2Tables(db);
+        await _createV3Tables(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
           await _createV2Tables(db);
+        }
+        if (oldVersion < 3) {
+          await _createV3Tables(db);
         }
       },
     );
@@ -168,6 +172,72 @@ class LocalDatabaseService {
       CREATE TABLE IF NOT EXISTS scratchpad_notes (
         id TEXT PRIMARY KEY,
         text TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    await batch.commit(noResult: true);
+  }
+
+  Future<void> _createV3Tables(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS habits (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        time_group TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS habit_completions (
+        habit_id TEXT NOT NULL,
+        day_key TEXT NOT NULL,
+        PRIMARY KEY (habit_id, day_key)
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS focus_sessions (
+        id TEXT PRIMARY KEY,
+        day_key TEXT NOT NULL,
+        label TEXT NOT NULL,
+        duration_minutes INTEGER NOT NULL,
+        completed_at INTEGER NOT NULL
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS screen_logs (
+        id TEXT PRIMARY KEY,
+        day_key TEXT NOT NULL,
+        source TEXT NOT NULL,
+        minutes INTEGER NOT NULL,
+        note TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS real_life_ideas (
+        id TEXT PRIMARY KEY,
+        bucket TEXT NOT NULL,
+        title TEXT NOT NULL,
+        subtitle TEXT NOT NULL
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS life_goals (
+        id TEXT PRIMARY KEY,
+        tier TEXT NOT NULL,
+        title TEXT NOT NULL,
+        progress REAL NOT NULL DEFAULT 0,
+        is_done INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    batch.execute('''
+      CREATE TABLE IF NOT EXISTS journal_entries (
+        id TEXT PRIMARY KEY,
+        day_key TEXT NOT NULL,
+        energy TEXT NOT NULL,
+        body TEXT NOT NULL,
         created_at INTEGER NOT NULL
       )
     ''');

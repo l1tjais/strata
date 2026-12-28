@@ -13,17 +13,27 @@ class StrataApp extends StatefulWidget {
   State<StrataApp> createState() => _StrataAppState();
 }
 
-class _StrataAppState extends State<StrataApp> {
+class _StrataAppState extends State<StrataApp> with WidgetsBindingObserver {
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _router = createAppRouter(widget.viewModel);
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh real Android screen-time stats whenever returning from Settings.
+      widget.viewModel.refreshScreenTime();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     super.dispose();
   }

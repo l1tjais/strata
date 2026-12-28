@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../domain/models/app_settings.dart';
@@ -5,6 +6,9 @@ import '../../../../domain/models/strata_module.dart';
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
 import '../../../core/widgets/strata_duotone_badge.dart';
+import '../../../core/widgets/strata_horizon_logo.dart';
+import '../../../core/widgets/strata_motion.dart';
+import '../../../core/widgets/strata_ring_gauge.dart';
 import '../../app_state/app_view_model.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -32,6 +36,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late String _currencyCode;
   late int _screenTimeMinutes;
 
+  static const _goalIcons = <String, IconData>{
+    'Cut short-form video': Icons.timer_off_outlined,
+    'Steady fat loss': Icons.trending_down_rounded,
+    'Master Revolut / BT': Icons.account_balance_wallet_outlined,
+    'Stay closer to people': Icons.people_outline_rounded,
+    'Better daily rhythm': Icons.wb_sunny_outlined,
+    'Save more money': Icons.savings_outlined,
+  };
+
+  static const _trapIcons = <String, IconData>{
+    'First thing in morning': Icons.bed_outlined,
+    'While eating': Icons.restaurant_outlined,
+    'Midday dip': Icons.wb_twilight_rounded,
+    'Evening crash': Icons.weekend_outlined,
+    'Late at night': Icons.bedtime_outlined,
+    'PC / TV drift': Icons.tv_outlined,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -55,11 +77,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _goToStep(int index) {
+    HapticFeedback.selectionClick();
     FocusScope.of(context).unfocus();
     setState(() => _step = index);
     _pageController.animateToPage(
       index,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
   }
@@ -77,6 +100,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    HapticFeedback.mediumImpact();
     await widget.viewModel.completeOnboarding(
       displayName: _nameController.text,
       themeId: _themeId,
@@ -102,13 +126,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = context.strataPalette;
+    final progress = (_step + 1) / _totalSteps;
+    final sunElevation = 0.15 + (_step / (_totalSteps - 1)) * 0.80;
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
               child: Row(
                 children: [
                   SizedBox(
@@ -122,22 +148,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         : null,
                   ),
                   Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(_totalSteps, (index) {
-                        final active = index == _step;
-                        final done = index < _step;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: active ? 22 : 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: active || done ? palette.accent : palette.border,
-                            borderRadius: BorderRadius.circular(999),
+                    child: Column(
+                      children: [
+                        StrataHorizonLogo(
+                          size: 32,
+                          sunElevation: sunElevation,
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: progress),
+                            duration: const Duration(milliseconds: 340),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, val, _) {
+                              return LinearProgressIndicator(
+                                value: val,
+                                minHeight: 4,
+                                backgroundColor: palette.border,
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(palette.accent),
+                              );
+                            },
                           ),
-                        );
-                      }),
+                        ),
+                      ],
                     ),
                   ),
                   SizedBox(
@@ -185,53 +220,91 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildWelcomeStep(ThemeData theme, StrataPalette palette) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: StrataDuotoneBadge(
-            icon: Icons.layers_rounded,
-            color: palette.mind,
-            backgroundColor: palette.mindSoft,
-            size: 52,
-            iconSize: 26,
-          ),
-        ),
-        const SizedBox(height: 22),
-        Text(
-          'Organize life, spend less time on screens.',
-          style: theme.textTheme.displaySmall,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'A quick setup tailors Mind, Body, Money, and Relationships to your real routine — 100% private on your phone.',
-          style: theme.textTheme.bodyLarge?.copyWith(color: palette.textSecondary),
-        ),
-        const SizedBox(height: 28),
-        Text('FIRST NAME', style: theme.textTheme.labelSmall),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _nameController,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(
-            hintText: 'What should Strata call you?',
-          ),
-        ),
-        const SizedBox(height: 20),
-        StrataCard(
-          padding: const EdgeInsets.all(14),
-          backgroundColor: palette.cardAlt,
+        StrataStaggeredReveal(
+          index: 0,
           child: Row(
             children: [
-              Icon(Icons.verified_user_outlined, size: 19, color: palette.body),
-              const SizedBox(width: 12),
+              const StrataHorizonLogo(size: 64, sunElevation: 0.3),
+              const SizedBox(width: 14),
               Expanded(
-                child: Text(
-                  'No account, no cloud AI, instant startup. Everything Strata learns stays editable in Memory.',
-                  style: theme.textTheme.bodySmall,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'STRATA',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: palette.accent,
+                        letterSpacing: 1.6,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isNightTime(DateTime.now())
+                          ? 'Sunset mode active'
+                          : 'Sunrise mode active',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        StrataStaggeredReveal(
+          index: 1,
+          child: Text(
+            'Organize life, spend less time on screens.',
+            style: theme.textTheme.displaySmall,
+          ),
+        ),
+        const SizedBox(height: 10),
+        StrataStaggeredReveal(
+          index: 2,
+          child: Text(
+            'A quick 2-minute setup shapes Mind, Body, Money, and Relationships around your real routine — 100% private on your phone.',
+            style:
+                theme.textTheme.bodyLarge?.copyWith(color: palette.textSecondary),
+          ),
+        ),
+        const SizedBox(height: 26),
+        StrataStaggeredReveal(
+          index: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('FIRST NAME', style: theme.textTheme.labelSmall),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  hintText: 'What should Strata call you?',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        StrataStaggeredReveal(
+          index: 4,
+          child: StrataCard(
+            padding: const EdgeInsets.all(14),
+            backgroundColor: palette.cardAlt,
+            child: Row(
+              children: [
+                Icon(Icons.verified_user_outlined, size: 19, color: palette.body),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'No account, no cloud AI, instant startup. Everything stays editable inside What Strata Knows.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -240,44 +313,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildGoalsStep(ThemeData theme, StrataPalette palette) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
       children: [
         Text('GET TO KNOW YOU', style: theme.textTheme.labelSmall),
         const SizedBox(height: 6),
         Text('What matters most right now?', style: theme.textTheme.headlineMedium),
         const SizedBox(height: 8),
         Text(
-          'Pick as many as apply. Strata highlights these inside Today and Memory.',
+          'Pick as many as apply. Strata saves these privately to guide your Today screen.',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 22),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final goal in kStarterFocusGoals)
-              FilterChip(
-                label: Text(goal),
-                selected: _focusGoals.contains(goal),
-                onSelected: (selected) {
-                  setState(() {
-                    if (selected) {
-                      _focusGoals.add(goal);
-                    } else {
-                      _focusGoals.remove(goal);
-                    }
-                  });
-                },
-              ),
-          ],
-        ),
+        const SizedBox(height: 18),
+        for (var i = 0; i < kStarterFocusGoals.length; i++) ...[
+          _SelectableOptionCard(
+            icon: _goalIcons[kStarterFocusGoals[i]] ?? Icons.check_circle_outline,
+            label: kStarterFocusGoals[i],
+            selected: _focusGoals.contains(kStarterFocusGoals[i]),
+            accentColor: palette.accent,
+            onTap: () {
+              setState(() {
+                final goal = kStarterFocusGoals[i];
+                if (_focusGoals.contains(goal)) {
+                  _focusGoals.remove(goal);
+                } else {
+                  _focusGoals.add(goal);
+                }
+              });
+            },
+          ),
+          if (i < kStarterFocusGoals.length - 1) const SizedBox(height: 10),
+        ],
       ],
     );
   }
 
   Widget _buildScreenTrapsStep(ThemeData theme, StrataPalette palette) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
       children: [
         Text('MIND · SCREEN-TIME', style: theme.textTheme.labelSmall),
         const SizedBox(height: 6),
@@ -287,31 +359,57 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Strata will place a calm 5-second intention pause around these moments.',
+          'Strata will place calm 5-second intention pauses around these moments.',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final trap in kStarterScreenTraps)
-              FilterChip(
-                label: Text(trap),
-                selected: _screenTraps.contains(trap),
-                onSelected: (selected) {
-                  setState(() {
-                    if (selected) {
-                      _screenTraps.add(trap);
-                    } else {
-                      _screenTraps.remove(trap);
-                    }
-                  });
-                },
+        const SizedBox(height: 18),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: kStarterScreenTraps.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 2.15,
+          ),
+          itemBuilder: (context, i) {
+            final trap = kStarterScreenTraps[i];
+            final selected = _screenTraps.contains(trap);
+            return StrataCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              borderColor: selected ? palette.mind : palette.border,
+              backgroundColor: selected ? palette.mindSoft : theme.colorScheme.surface,
+              onTap: () {
+                setState(() {
+                  if (selected) {
+                    _screenTraps.remove(trap);
+                  } else {
+                    _screenTraps.add(trap);
+                  }
+                });
+              },
+              child: Row(
+                children: [
+                  Icon(
+                    _trapIcons[trap] ?? Icons.phone_android_rounded,
+                    size: 18,
+                    color: selected ? palette.mind : palette.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      trap,
+                      maxLines: 2,
+                      style: theme.textTheme.labelLarge?.copyWith(fontSize: 12),
+                    ),
+                  ),
+                ],
               ),
-          ],
+            );
+          },
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 22),
         Row(
           children: [
             Text('DAILY PHONE GOAL', style: theme.textTheme.labelSmall),
@@ -351,7 +449,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildPillarsStep(ThemeData theme, StrataPalette palette) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
       children: [
         Text('YOUR PILLARS', style: theme.textTheme.labelSmall),
         const SizedBox(height: 6),
@@ -361,12 +459,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Toggle off any pillar anytime in Settings to keep your dock minimal.',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         for (final module in StrataModule.values) ...[
           StrataCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            topAccentColor:
-                _enabledModules.contains(module) ? palette.colorForPillar(module.id) : null,
+            topAccentColor: _enabledModules.contains(module)
+                ? palette.colorForPillar(module.id)
+                : null,
             onTap: () {
               setState(() {
                 if (_enabledModules.contains(module)) {
@@ -417,15 +516,60 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildThemeStep(ThemeData theme, StrataPalette palette) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
       children: [
         Text('APPEARANCE', style: theme.textTheme.labelSmall),
         const SizedBox(height: 6),
         Text('Choose your look', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Text(
-          'Tap any theme to preview it live across Strata.',
-          style: theme.textTheme.bodyMedium,
+        const SizedBox(height: 14),
+        // Live mini-Today preview
+        StrataCard(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              StrataRingGauge(
+                progress: 0.72,
+                color: palette.mind,
+                trackColor: palette.mindSoft,
+                size: 56,
+                strokeWidth: 6,
+                label: '72%',
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Live preview', style: theme.textTheme.titleSmall),
+                    Text(
+                      'See how rings and accents feel instantly.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        for (final c in [
+                          palette.mind,
+                          palette.body,
+                          palette.money,
+                          palette.relationships,
+                        ])
+                          Container(
+                            width: 18,
+                            height: 6,
+                            margin: const EdgeInsets.only(right: 5),
+                            decoration: BoxDecoration(
+                              color: c,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         GridView.builder(
@@ -436,7 +580,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             crossAxisCount: 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 1.55,
+            childAspectRatio: 1.65,
           ),
           itemBuilder: (context, index) {
             final preset = strataThemes[index];
@@ -448,7 +592,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 widget.viewModel.setTheme(preset.id);
               },
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
                   color: preset.background,
                   borderRadius: BorderRadius.circular(16),
@@ -469,8 +613,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           preset.relationships,
                         ])
                           Container(
-                            width: 11,
-                            height: 11,
+                            width: 10,
+                            height: 10,
                             margin: const EdgeInsets.only(right: 5),
                             decoration: BoxDecoration(
                               color: c,
@@ -510,7 +654,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             );
           },
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Text('CUSTOM ACCENT', style: theme.textTheme.labelSmall),
         const SizedBox(height: 10),
         Wrap(
@@ -524,8 +668,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   widget.viewModel.setCustomAccent(color);
                 },
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
@@ -604,6 +748,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SelectableOptionCard extends StatelessWidget {
+  const _SelectableOptionCard({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.strataPalette;
+    return StrataCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      borderColor: selected ? accentColor : palette.border,
+      backgroundColor:
+          selected ? accentColor.withValues(alpha: 0.08) : Theme.of(context).colorScheme.surface,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: selected ? accentColor : palette.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+          ),
+          StrataSpringCheck(
+            isDone: selected,
+            activeColor: accentColor,
+            borderColor: palette.border,
+          ),
+        ],
+      ),
     );
   }
 }

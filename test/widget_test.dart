@@ -3,26 +3,41 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strata/app.dart';
 import 'package:strata/data/repositories/life_data_repository.dart';
+import 'package:strata/data/repositories/mind_repository.dart';
 import 'package:strata/data/repositories/settings_repository.dart';
 import 'package:strata/data/repositories/update_repository.dart';
+import 'package:strata/data/services/android_screen_time_channel.dart';
 import 'package:strata/data/services/preferences_service.dart';
+import 'package:strata/domain/models/mind_models.dart';
 import 'package:strata/domain/models/strata_module.dart';
 import 'package:strata/ui/core/widgets/strata_center_dock.dart';
+import 'package:strata/ui/core/widgets/strata_horizon_logo.dart';
 import 'package:strata/ui/features/app_state/app_view_model.dart';
 
 class _FakeUpdateRepository extends UpdateRepository {
   @override
-  Future<String> getCurrentVersion() async => '0.2.0';
+  Future<String> getCurrentVersion() async => '0.3.0';
 
   @override
   Future<UpdateCheckResult> checkForUpdates() async {
-    return const UpdateCheckResult(currentVersion: '0.2.0');
+    return const UpdateCheckResult(currentVersion: '0.3.0');
   }
+}
+
+class _FakeScreenTimeChannel extends AndroidScreenTimeChannel {
+  const _FakeScreenTimeChannel();
+
+  @override
+  Future<bool> hasUsageAccess() async => false;
+
+  @override
+  Future<ScreenTimeSummary> getUsageSummary() async =>
+      const ScreenTimeSummary.unavailable();
 }
 
 void main() {
   testWidgets(
-    '6-step onboarding completes to Today with Center Dock, Quick Capture saves locally, and hiding all modules never crashes',
+    'v0.3.0 onboarding, Sunrise/Sunset logo, Mind tabs, Quick Capture, and hiding all modules',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await PreferencesService.create();
@@ -30,11 +45,16 @@ void main() {
         settingsRepository: SettingsRepository(prefs),
         updateRepository: _FakeUpdateRepository(),
         lifeDataRepository: LifeDataRepository(),
+        mindRepository: MindRepository(),
+        screenTimeChannel: const _FakeScreenTimeChannel(),
       );
       await viewModel.initialize();
 
       await tester.pumpWidget(StrataApp(viewModel: viewModel));
       await tester.pumpAndSettle();
+
+      // Living Sunrise/Sunset logo renders on onboarding
+      expect(find.byType(StrataHorizonLogo), findsWidgets);
 
       // Step 1: Welcome
       await tester.enterText(find.byType(TextField), 'Andrei');
@@ -55,7 +75,8 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      // Step 5: Theme
+      // Step 5: Theme (includes live preview)
+      expect(find.text('Live preview'), findsOneWidget);
       await tester.tap(find.text('Graphite Vivid'));
       await tester.pumpAndSettle();
       expect(viewModel.settings.themeId, 'graphite_vivid');
@@ -67,37 +88,42 @@ void main() {
       await tester.tap(find.text('Enter Today'));
       await tester.pumpAndSettle();
 
-      // Center Dock is rendered
+      // Center Dock and Sunrise/Sunset logo appear on Today
       expect(find.byType(StrataCenterDock), findsOneWidget);
+      expect(find.byType(StrataHorizonLogo), findsOneWidget);
 
-      // Open Center + Quick Capture, pick sample chip, save
+      // Quick Capture saves PC screen log straight into Mind
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('45 lei Lidl'));
+      await tester.tap(find.text('90m PC gaming'));
       await tester.pumpAndSettle();
-      expect(find.text('Rule matched → Groceries'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(viewModel.recentCaptures.length, 1);
+      expect(viewModel.todayPcTvMinutes, 90);
 
-      // Dismiss the confirmation SnackBar so it doesn't sit over the energy row
       final messenger = ScaffoldMessenger.of(
         tester.element(find.byType(StrataCenterDock)),
       );
       messenger.hideCurrentSnackBar();
       await tester.pumpAndSettle();
 
-      // Energy pill updates cleanly
-      await tester.scrollUntilVisible(
-        find.text('High'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('High'));
+      // Navigate into real Mind pillar and switch between Focus / Habits & Plans / Journal
+      await tester.tap(find.descendant(
+        of: find.byType(StrataCenterDock),
+        matching: find.text('Mind'),
+      ));
       await tester.pumpAndSettle();
-      expect(viewModel.currentEnergy, 'High');
+      expect(find.text('Connect Android Screen Time'), findsOneWidget);
 
-      // Hiding all 4 modules keeps Today and Center Dock working cleanly
+      await tester.tap(find.text('Habits & Plans'));
+      await tester.pumpAndSettle();
+      expect(find.text('Forgiving momentum'), findsOneWidget);
+
+      await tester.tap(find.text('Journal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Brain dump'), findsOneWidget);
+
+      // Hiding all 4 modules keeps Today & Center Dock safe
       for (final m in StrataModule.values) {
         await viewModel.toggleModule(m, false);
       }

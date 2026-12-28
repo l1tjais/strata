@@ -5,6 +5,7 @@ import '../../../../domain/models/app_settings.dart';
 import '../../../../domain/models/strata_module.dart';
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
+import '../../../core/widgets/strata_horizon_logo.dart';
 import '../../../core/widgets/update_sheet.dart';
 import '../../app_state/app_view_model.dart';
 
@@ -168,6 +169,28 @@ class SettingsScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
             children: [
+              StrataCard(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    const StrataHorizonLogo(size: 46),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Strata', style: theme.textTheme.titleMedium),
+                          Text(
+                            'v${viewModel.currentVersion} · ${isNightTime(DateTime.now()) ? "Sunset" : "Sunrise"} emblem',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
               Text('APPEARANCE', style: theme.textTheme.labelSmall),
               const SizedBox(height: 10),
               StrataCard(
@@ -345,6 +368,22 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => _editScreenTimeGoal(context),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.security_rounded),
+                      title: Text(
+                        'Android Usage Access',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      subtitle: Text(
+                        viewModel.screenTime.hasPermission
+                            ? 'Connected · live screen time active'
+                            : 'Tap to connect local phone usage tracking',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => viewModel.openUsageAccessSettings(),
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
