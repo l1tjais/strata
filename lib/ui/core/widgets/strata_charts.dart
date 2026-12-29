@@ -161,7 +161,7 @@ class _InteractiveLinePainter extends CustomPainter {
 
     const padLeft = 36.0;
     const padRight = 14.0;
-    const padTop = 16.0;
+    const padTop = 26.0;
     const padBottom = 24.0;
 
     final chartW = size.width - padLeft - padRight;
@@ -334,6 +334,44 @@ class _InteractiveLinePainter extends CustomPainter {
     canvas.drawCircle(activePt, 5.8, Paint()..color = surfaceColor);
     canvas.drawCircle(activePt, 4.1, Paint()..color = lineColor);
 
+    // Floating Flexdots-style scrub tooltip pill above the active point.
+    final activeVal = values[clampedIdx];
+    final formattedVal = valueFormatter != null
+        ? valueFormatter!(activeVal)
+        : activeVal.toStringAsFixed(activeVal.abs() >= 100 ? 0 : 1);
+    final activeLbl = clampedIdx < labels.length ? labels[clampedIdx] : '';
+    final tipText = activeLbl.isEmpty ? formattedVal : '$activeLbl · $formattedVal';
+    final tipPainter = TextPainter(
+      text: TextSpan(
+        text: tipText,
+        style: TextStyle(
+          fontSize: 10,
+          color: lineColor,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final pillW = tipPainter.width + 12;
+    final pillH = tipPainter.height + 6;
+    final pillLeft = (activePt.dx - pillW / 2)
+        .clamp(padLeft, math.max(padLeft, size.width - padRight - pillW))
+        .toDouble();
+    final pillTop = math.max(2.0, activePt.dy - 30);
+    final pillRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(pillLeft, pillTop, pillW, pillH),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(pillRect, Paint()..color = surfaceColor);
+    canvas.drawRRect(
+      pillRect,
+      Paint()
+        ..color = gridColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    tipPainter.paint(canvas, Offset(pillLeft + 6, pillTop + 3));
+
     // Sparse X-axis labels (first, middle, last + active highlight).
     for (var i = 0; i < labels.length; i++) {
       final show = i == 0 ||
@@ -444,67 +482,89 @@ class _StrataInteractiveBarChartState extends State<StrataInteractiveBarChart> {
 
     return SizedBox(
       height: widget.height,
-      child: Stack(
-        children: [
-          if (widget.goalValue != null && widget.goalValue! > 0)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 22 + ((widget.goalValue! / safeMax) * (widget.height - 34)),
-              child: Container(
-                height: 1,
-                color: widget.barColor.withValues(alpha: 0.35),
-              ),
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: List.generate(widget.values.length, (i) {
-              final active = i == _selectedIndex;
-              final rawH = (widget.values[i] / safeMax) * (widget.height - 34);
-              final targetH = widget.values[i] > 0 ? math.max(8.0, rawH) : 4.0;
-              return Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _select(i),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 4, end: targetH),
-                        duration: Duration(milliseconds: 380 + (i * 35)),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, h, _) {
-                          return Container(
-                            height: h,
-                            margin: const EdgeInsets.symmetric(horizontal: 5),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? widget.barColor
-                                  : widget.inactiveColor,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(8),
-                                bottom: Radius.circular(3),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          void scrubBars(double localX) {
+            if (widget.values.isEmpty || constraints.maxWidth <= 0) return;
+            final ratio = (localX / constraints.maxWidth).clamp(0.0, 0.9999);
+            _select((ratio * widget.values.length).floor());
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (d) => scrubBars(d.localPosition.dx),
+            onHorizontalDragUpdate: (d) => scrubBars(d.localPosition.dx),
+            child: Stack(
+              children: [
+                if (widget.goalValue != null && widget.goalValue! > 0)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 22 +
+                        ((widget.goalValue! / safeMax) * (widget.height - 34)),
+                    child: Container(
+                      height: 1,
+                      color: widget.barColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: List.generate(widget.values.length, (i) {
+                    final active = i == _selectedIndex;
+                    final rawH =
+                        (widget.values[i] / safeMax) * (widget.height - 34);
+                    final targetH =
+                        widget.values[i] > 0 ? math.max(8.0, rawH) : 4.0;
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _select(i),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: 4, end: targetH),
+                              duration: Duration(milliseconds: 380 + (i * 35)),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, h, _) {
+                                return Container(
+                                  height: h,
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 5),
+                                  decoration: BoxDecoration(
+                                    color: active
+                                        ? widget.barColor
+                                        : widget.inactiveColor,
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(8),
+                                      bottom: Radius.circular(3),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              widget.labels[i],
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: active
+                                    ? widget.barColor
+                                    : palette.textSecondary,
+                                fontWeight:
+                                    active ? FontWeight.w700 : FontWeight.w500,
                               ),
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        widget.labels[i],
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: active ? widget.barColor : palette.textSecondary,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    );
+                  }),
                 ),
-              );
-            }),
-          ),
-        ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

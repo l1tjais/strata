@@ -252,61 +252,20 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         Text('Cash-flow forecast',
                             style: theme.textTheme.titleSmall),
                         const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: cs.muted,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final entry in const [
-                                (30, '30d'),
-                                (90, '90d'),
-                                (365, '1Y'),
-                              ])
-                                GestureDetector(
-                                  onTap: () => setState(() {
-                                    _forecastDays = entry.$1;
-                                    _selectedForecastIdx = 8;
-                                  }),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: _forecastDays == entry.$1
-                                          ? cs.background
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(6),
-                                      boxShadow: _forecastDays == entry.$1
-                                          ? [
-                                              BoxShadow(
-                                                color: palette.shadowColor,
-                                                blurRadius: 4,
-                                                offset: const Offset(0, 1),
-                                              ),
-                                            ]
-                                          : null,
-                                    ),
-                                    child: Text(
-                                      entry.$2,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: _forecastDays == entry.$1
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        color: _forecastDays == entry.$1
-                                            ? cs.foreground
-                                            : cs.mutedForeground,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                        SizedBox(
+                          width: 148,
+                          child: StrataGlideTabs<int>(
+                            compact: true,
+                            items: const [
+                              (30, '30d'),
+                              (90, '90d'),
+                              (365, '1Y'),
                             ],
+                            selected: _forecastDays,
+                            onChanged: (v) => setState(() {
+                              _forecastDays = v;
+                              _selectedForecastIdx = 8;
+                            }),
                           ),
                         ),
                       ],

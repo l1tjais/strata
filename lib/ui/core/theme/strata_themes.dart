@@ -135,6 +135,8 @@ class StrataThemePreset {
     required this.name,
     required this.description,
     required this.brightness,
+    this.presetPrimary,
+    this.presetBackground,
   });
 
   final String id;
@@ -142,20 +144,29 @@ class StrataThemePreset {
   final String name;
   final String description;
   final Brightness brightness;
+  final Color? presetPrimary;
+  final Color? presetBackground;
 
   bool get isDark => brightness == Brightness.dark;
 
   ShadColorScheme baseColorScheme({Color? accentOverride}) {
     final base = ShadColorScheme.fromName(schemeName, brightness: brightness);
-    if (accentOverride == null) return base;
+    final effectivePrimary = accentOverride ?? presetPrimary;
+    final effectiveBackground = presetBackground ?? base.background;
+    if (effectivePrimary == null) {
+      return presetBackground == null
+          ? base
+          : base.copyWith(background: effectiveBackground);
+    }
     final onPrimary =
-        ThemeData.estimateBrightnessForColor(accentOverride) == Brightness.dark
+        ThemeData.estimateBrightnessForColor(effectivePrimary) == Brightness.dark
             ? Colors.white
             : const Color(0xFF09090B);
     return base.copyWith(
-      primary: accentOverride,
+      background: effectiveBackground,
+      primary: effectivePrimary,
       primaryForeground: onPrimary,
-      ring: accentOverride,
+      ring: effectivePrimary,
     );
   }
 
@@ -460,6 +471,7 @@ class StrataThemePreset {
 
 const List<Color> kCustomAccentOptions = [
   Color(0xFF18181B), // Zinc
+  Color(0xFF65E83A), // Flexdots Lime
   Color(0xFF2563EB), // Blue
   Color(0xFF16A34A), // Green
   Color(0xFFD97706), // Amber
@@ -555,6 +567,15 @@ const List<StrataThemePreset> strataThemes = [
     name: 'Rose Dark',
     description: 'Sleek dark with vivid rose primary.',
     brightness: Brightness.dark,
+  ),
+  StrataThemePreset(
+    id: 'flexdots_dark',
+    schemeName: 'zinc',
+    name: 'Flexdots Obsidian',
+    description: 'Deep obsidian canvas with neon lime.',
+    brightness: Brightness.dark,
+    presetPrimary: Color(0xFF65E83A),
+    presetBackground: Color(0xFF09090B),
   ),
 ];
 

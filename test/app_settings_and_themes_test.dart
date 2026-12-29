@@ -8,9 +8,9 @@ import 'package:strata/domain/models/strata_module.dart';
 import 'package:strata/ui/core/theme/strata_themes.dart';
 
 void main() {
-  test('all 12 official shadcn/ui themes have unique IDs and valid schemes', () {
-    expect(strataThemes.length, 12);
-    expect(strataThemes.map((t) => t.id).toSet().length, 12);
+  test('all 13 official shadcn/ui + Flexdots themes have unique IDs and valid schemes', () {
+    expect(strataThemes.length, 13);
+    expect(strataThemes.map((t) => t.id).toSet().length, 13);
 
     for (final preset in strataThemes) {
       final shad = preset.toShadTheme();
@@ -19,6 +19,10 @@ void main() {
       expect(data.brightness, preset.brightness);
       expect(data.extension<StrataPalette>(), isNotNull);
     }
+
+    final flexdots = resolveStrataTheme('flexdots_dark');
+    expect(flexdots.isDark, isTrue);
+    expect(flexdots.baseColorScheme().primary, const Color(0xFF65E83A));
   });
 
   test('resolveActiveTheme respects auto day/night switch and custom accent', () {

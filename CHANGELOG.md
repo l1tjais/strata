@@ -2,6 +2,19 @@
 
 All release notes are written in plain, everyday language so you always know what changed at a glance.
 
+## v0.3.6
+
+Strata gets **Flexdots-inspired tactile motion** across every screen and finishes moving to **100% pure Lucide icons**.
+
+### Added & Upgraded
+- **Subtle dot-grid headers:** The **Today** header, **Get to Know Me** top bar, and **Pause Guard** screen now sit over a soft, faded dot-matrix glow inspired by Flexdots.
+- **Touch spotlight cards:** Pressing any card lights a gentle radial glow right beneath your finger, paired with a smooth press-in bounce.
+- **Gliding tab pills & animated dock:** Switching between **Focus / Habits & Plans / Journal**, **30d / 90d / 1Y**, or theme filters now slides a crisp pill smoothly into place. Bottom dock icons lift with a tiny bounce and highlight pill, and the center **`+`** button subtly twists when pressed.
+- **Squishy checkmarks:** Completing a priority or habit pops an elastic checkmark with a soft expanding halo ring — now using a crisp Lucide checkmark everywhere (zero leftover legacy icons).
+- **Floating chart scrub tooltips & bar scrubbing:** Dragging across the **Body** weight or **Money** cash-flow chart shows a crisp floating readout pill right above the active point, and you can now slide your finger smoothly across the 7-day **Mind** bar chart too.
+- **Mindful hold-to-proceed button:** The 5-second **Pause Guard** now includes a tactile *Hold to open Shorts anyway* button that fills smoothly while you press and hold, adding a gentle extra second of intention.
+- **New *Flexdots Obsidian* theme:** Added a 13th theme to Theme Studio — deep obsidian canvas with neon lime highlights — plus lime in the custom accent picker.
+
 ## v0.3.5
 
 Strata's entire look and feel has been rebuilt on **shadcn/ui** — cleaner, sharper, and completely consistent across every screen.

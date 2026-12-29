@@ -136,55 +136,67 @@ class TodayScreen extends StatelessWidget {
                 // Header with living Sunrise/Sunset Logo & shadcn icon buttons
                 StrataStaggeredReveal(
                   index: 0,
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                isNight
-                                    ? 'Strata Sunset · evening rhythm'
-                                    : 'Strata Sunrise · daytime rhythm',
-                              ),
+                  child: StrataDotGridBackground(
+                    borderRadius: 12,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    isNight
+                                        ? 'Strata Sunset · evening rhythm'
+                                        : 'Strata Sunrise · daytime rhythm',
+                                  ),
+                                ),
+                              );
+                            },
+                            child: const StrataHorizonLogo(size: 36),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  dateLabel.toUpperCase(),
+                                  style: theme.textTheme.labelSmall,
+                                ),
+                                Text(
+                                  _greeting(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                        child: const StrataHorizonLogo(size: 36),
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              dateLabel.toUpperCase(),
-                              style: theme.textTheme.labelSmall,
+                          ),
+                          if (settings.enabledModules
+                              .contains(StrataModule.relationships))
+                            ShadIconButton.ghost(
+                              icon: const Icon(LucideIcons.users, size: 18),
+                              onPressed: () => context.go('/relationships'),
                             ),
-                            Text(
-                              _greeting(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineSmall,
+                          ShadIconButton.ghost(
+                            icon: const Icon(LucideIcons.lightbulb, size: 18),
+                            onPressed: () => context.push('/memory'),
+                          ),
+                          ShadIconButton.ghost(
+                            icon: const Icon(
+                              LucideIcons.slidersHorizontal,
+                              size: 18,
                             ),
-                          ],
-                        ),
+                            onPressed: () => context.push('/settings'),
+                          ),
+                        ],
                       ),
-                      if (settings.enabledModules
-                          .contains(StrataModule.relationships))
-                        ShadIconButton.ghost(
-                          icon: const Icon(LucideIcons.users, size: 18),
-                          onPressed: () => context.go('/relationships'),
-                        ),
-                      ShadIconButton.ghost(
-                        icon: const Icon(LucideIcons.lightbulb, size: 18),
-                        onPressed: () => context.push('/memory'),
-                      ),
-                      ShadIconButton.ghost(
-                        icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
-                        onPressed: () => context.push('/settings'),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
 

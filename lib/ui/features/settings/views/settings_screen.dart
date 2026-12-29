@@ -237,7 +237,7 @@ class SettingsScreen extends StatelessWidget {
                           Text('Theme Studio',
                               style: theme.textTheme.titleMedium),
                           Text(
-                            '${activeTheme.name} · 12 shadcn/ui themes',
+                            '${activeTheme.name} · ${strataThemes.length} shadcn + Flexdots themes',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],

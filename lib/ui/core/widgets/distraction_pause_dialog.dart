@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../features/app_state/app_view_model.dart';
 import '../theme/strata_themes.dart';
+import 'strata_motion.dart';
 
 Future<void> showDistractionPauseDialog(
   BuildContext context,
@@ -86,10 +87,11 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
     final palette = context.strataPalette;
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Column(
+      body: StrataDotGridBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            child: Column(
             children: [
               Align(
                 alignment: Alignment.centerRight,
@@ -196,9 +198,29 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
                 },
                 child: const Text('Return to my day'),
               ),
+              const SizedBox(height: 10),
+              StrataHoldToConfirmButton(
+                label: 'Hold to open Shorts anyway',
+                icon: LucideIcons.timer,
+                onConfirmed: () async {
+                  await widget.viewModel.addCustomMemory(
+                    dimension: 'Mind · Pause',
+                    text: 'Proceeded mindfully after pause.',
+                    confidence: 'Just logged',
+                  );
+                  if (!context.mounted) return;
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Proceeded mindfully after pause'),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ),
+      ),
       ),
     );
   }

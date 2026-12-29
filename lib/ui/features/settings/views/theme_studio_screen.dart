@@ -3,6 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
+import '../../../core/widgets/strata_motion.dart';
 import '../../app_state/app_view_model.dart';
 
 enum _ThemeFilter { all, light, dark }
@@ -26,7 +27,6 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
       builder: (context, _) {
         final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
-        final palette = context.strataPalette;
         final settings = widget.viewModel.settings;
         final activeId = widget.viewModel.activeTheme.id;
 
@@ -121,58 +121,14 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: cs.muted,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  children: [
-                    for (final item in [
-                      (_ThemeFilter.all, 'All (${strataThemes.length})'),
-                      (_ThemeFilter.light, 'Light'),
-                      (_ThemeFilter.dark, 'Dark'),
-                    ])
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _filter = item.$1),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: _filter == item.$1
-                                  ? cs.background
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(7),
-                              boxShadow: _filter == item.$1
-                                  ? [
-                                      BoxShadow(
-                                        color: palette.shadowColor,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              item.$2,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: _filter == item.$1
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: _filter == item.$1
-                                    ? cs.foreground
-                                    : cs.mutedForeground,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+              StrataGlideTabs<_ThemeFilter>(
+                items: [
+                  (_ThemeFilter.all, 'All (${strataThemes.length})'),
+                  (_ThemeFilter.light, 'Light'),
+                  (_ThemeFilter.dark, 'Dark'),
+                ],
+                selected: _filter,
+                onChanged: (v) => setState(() => _filter = v),
               ),
               const SizedBox(height: 16),
               GridView.builder(

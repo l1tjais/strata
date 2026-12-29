@@ -64,7 +64,7 @@ class AppViewModel extends ChangeNotifier {
     return activeTheme.toThemeData(accentOverride: override);
   }
 
-  String _currentVersion = '0.3.5';
+  String _currentVersion = '0.3.6';
   String get currentVersion => _currentVersion;
 
   UpdateStatus _updateStatus = UpdateStatus.idle;

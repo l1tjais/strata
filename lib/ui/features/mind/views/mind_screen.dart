@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -368,53 +367,14 @@ class _MindScreenState extends State<MindScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: cs.muted,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: cs.border),
-                  ),
-                  child: Row(
-                    children: [
-                      for (final item in const [
-                        (_MindTab.focus, 'Focus'),
-                        (_MindTab.habits, 'Habits & Plans'),
-                        (_MindTab.journal, 'Journal'),
-                      ])
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _tab = item.$1);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 160),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              decoration: BoxDecoration(
-                                color: _tab == item.$1
-                                    ? cs.card
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                item.$2,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: _tab == item.$1
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: _tab == item.$1
-                                      ? cs.foreground
-                                      : cs.mutedForeground,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                StrataGlideTabs<_MindTab>(
+                  items: const [
+                    (_MindTab.focus, 'Focus'),
+                    (_MindTab.habits, 'Habits & Plans'),
+                    (_MindTab.journal, 'Journal'),
+                  ],
+                  selected: _tab,
+                  onChanged: (v) => setState(() => _tab = v),
                 ),
                 const SizedBox(height: 14),
                 AnimatedSwitcher(

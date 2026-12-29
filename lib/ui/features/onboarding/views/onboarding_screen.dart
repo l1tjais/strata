@@ -135,37 +135,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 44,
-                    child: _step > 0
-                        ? ShadIconButton.ghost(
-                            icon: const Icon(LucideIcons.arrowLeft, size: 18),
-                            onPressed: _back,
-                          )
-                        : null,
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        StrataHorizonLogo(size: 32, sunElevation: sunElevation),
-                        const SizedBox(height: 8),
-                        ShadProgress(value: progress, minHeight: 4),
-                      ],
+            StrataDotGridBackground(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 44,
+                      child: _step > 0
+                          ? ShadIconButton.ghost(
+                              icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                              onPressed: _back,
+                            )
+                          : null,
                     ),
-                  ),
-                  SizedBox(
-                    width: 44,
-                    child: Text(
-                      '${_step + 1}/$_totalSteps',
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.bodySmall,
+                    Expanded(
+                      child: Column(
+                        children: [
+                          StrataHorizonLogo(size: 32, sunElevation: sunElevation),
+                          const SizedBox(height: 8),
+                          ShadProgress(value: progress, minHeight: 4),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(
+                      width: 44,
+                      child: Text(
+                        '${_step + 1}/$_totalSteps',
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(

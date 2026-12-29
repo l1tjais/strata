@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../domain/models/strata_module.dart';
+import 'strata_motion.dart';
 
 class StrataCenterDock extends StatelessWidget {
   const StrataCenterDock({
@@ -91,7 +92,7 @@ class StrataCenterDock extends StatelessWidget {
                     backgroundColor: cs.primary,
                     foregroundColor: cs.primaryForeground,
                     ringColor: cs.background,
-                    borderColor: cs.border,
+                    borderColor: cs.primary,
                     onTap: onQuickCapture,
                   ),
                 ),
@@ -136,14 +137,28 @@ class _DockTab extends StatelessWidget {
             curve: Curves.easeOutCubic,
             width: selected ? 18 : 0,
             height: 2,
-            margin: const EdgeInsets.only(bottom: 5),
+            margin: const EdgeInsets.only(bottom: 4),
             decoration: BoxDecoration(
               color: selected ? cs.foreground : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
-          Icon(icon, size: 20, color: color),
-          const SizedBox(height: 3),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+            decoration: BoxDecoration(
+              color: selected ? cs.secondary : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: StrataAnimatedIcon(
+              icon: icon,
+              size: 19,
+              color: color,
+              active: selected,
+            ),
+          ),
+          const SizedBox(height: 2),
           Text(
             label,
             style: TextStyle(
@@ -197,25 +212,36 @@ class _CenterPlusButtonState extends State<_CenterPlusButton> {
         child: Semantics(
           button: true,
           label: 'Quick Capture',
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
             width: 52,
             height: 52,
             decoration: BoxDecoration(
               color: widget.backgroundColor,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: widget.ringColor, width: 3),
+              border: Border.all(
+                color: _pressed ? widget.borderColor : widget.ringColor,
+                width: 3,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.14),
-                  blurRadius: 12,
+                  color: _pressed
+                      ? widget.borderColor.withValues(alpha: 0.32)
+                      : Colors.black.withValues(alpha: 0.14),
+                  blurRadius: _pressed ? 16 : 12,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Icon(
-              LucideIcons.plus,
-              size: 24,
-              color: widget.foregroundColor,
+            child: AnimatedRotation(
+              turns: _pressed ? 0.06 : 0.0,
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutBack,
+              child: Icon(
+                LucideIcons.plus,
+                size: 24,
+                color: widget.foregroundColor,
+              ),
             ),
           ),
         ),

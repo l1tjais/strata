@@ -17,11 +17,11 @@ import 'package:strata/ui/features/app_state/app_view_model.dart';
 
 class _FakeUpdateRepository extends UpdateRepository {
   @override
-  Future<String> getCurrentVersion() async => '0.3.5';
+  Future<String> getCurrentVersion() async => '0.3.6';
 
   @override
   Future<UpdateCheckResult> checkForUpdates() async {
-    return const UpdateCheckResult(currentVersion: '0.3.5');
+    return const UpdateCheckResult(currentVersion: '0.3.6');
   }
 }
 
@@ -38,7 +38,7 @@ class _FakeScreenTimeChannel extends AndroidScreenTimeChannel {
 
 void main() {
   testWidgets(
-    'v0.3.5 shadcn_ui onboarding, Sunrise/Sunset logo, Mind tabs, Quick Capture, and hiding all modules',
+    'v0.3.6 shadcn_ui + Flexdots onboarding, Sunrise/Sunset logo, Mind tabs, Quick Capture, and hiding all modules',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await PreferencesService.create();
