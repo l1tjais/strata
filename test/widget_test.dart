@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:strata/app.dart';
 import 'package:strata/data/repositories/life_data_repository.dart';
@@ -16,11 +17,11 @@ import 'package:strata/ui/features/app_state/app_view_model.dart';
 
 class _FakeUpdateRepository extends UpdateRepository {
   @override
-  Future<String> getCurrentVersion() async => '0.3.0';
+  Future<String> getCurrentVersion() async => '0.3.5';
 
   @override
   Future<UpdateCheckResult> checkForUpdates() async {
-    return const UpdateCheckResult(currentVersion: '0.3.0');
+    return const UpdateCheckResult(currentVersion: '0.3.5');
   }
 }
 
@@ -37,7 +38,7 @@ class _FakeScreenTimeChannel extends AndroidScreenTimeChannel {
 
 void main() {
   testWidgets(
-    'v0.3.0 onboarding, Sunrise/Sunset logo, Mind tabs, Quick Capture, and hiding all modules',
+    'v0.3.5 shadcn_ui onboarding, Sunrise/Sunset logo, Mind tabs, Quick Capture, and hiding all modules',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await PreferencesService.create();
@@ -57,7 +58,7 @@ void main() {
       expect(find.byType(StrataHorizonLogo), findsWidgets);
 
       // Step 1: Welcome
-      await tester.enterText(find.byType(TextField), 'Andrei');
+      await tester.enterText(find.byType(EditableText), 'Andrei');
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -75,11 +76,11 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      // Step 5: Theme (includes live preview)
+      // Step 5: Theme (includes live preview of official shadcn themes)
       expect(find.text('Live preview'), findsOneWidget);
-      await tester.tap(find.text('Graphite Vivid'));
+      await tester.tap(find.text('Zinc Dark'));
       await tester.pumpAndSettle();
-      expect(viewModel.settings.themeId, 'graphite_vivid');
+      expect(viewModel.settings.themeId, 'zinc_dark');
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -93,7 +94,7 @@ void main() {
       expect(find.byType(StrataHorizonLogo), findsOneWidget);
 
       // Quick Capture saves PC screen log straight into Mind
-      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.tap(find.byIcon(LucideIcons.plus));
       await tester.pumpAndSettle();
       await tester.tap(find.text('90m PC gaming'));
       await tester.pumpAndSettle();

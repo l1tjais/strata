@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
@@ -27,6 +28,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
     final currency = widget.viewModel.settings.currencyCode;
@@ -58,7 +60,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 34),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 34),
           children: [
             StrataStaggeredReveal(
               index: 0,
@@ -69,13 +71,21 @@ class _MoneyScreenState extends State<MoneyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'MONEY · PREVIEW (V0.5)',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: palette.money,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              'MONEY',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: palette.money,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const ShadBadge.outline(
+                              child: Text('Preview · v0.5'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text('Cash & Flow', style: theme.textTheme.headlineMedium),
                       ],
                     ),
@@ -124,7 +134,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataStaggeredReveal(
               index: 2,
               child: StrataCard(
@@ -135,22 +145,8 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       children: [
                         Text('Pending inbox', style: theme.textTheme.titleSmall),
                         const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.moneySoft,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '${_pending.length}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: palette.money,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        ShadBadge.secondary(
+                          child: Text('${_pending.length}'),
                         ),
                       ],
                     ),
@@ -174,9 +170,9 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         Container(
                           padding: const EdgeInsets.all(11),
                           decoration: BoxDecoration(
-                            color: palette.cardAlt,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: palette.border),
+                            color: cs.muted.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: cs.border),
                           ),
                           child: Row(
                             children: [
@@ -195,16 +191,9 @@ class _MoneyScreenState extends State<MoneyScreen> {
                                   ],
                                 ),
                               ),
-                              FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: palette.body,
-                                  minimumSize: const Size(0, 34),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  textStyle: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                              ShadButton(
+                                size: ShadButtonSize.sm,
+                                leading: const Icon(LucideIcons.check, size: 13),
                                 onPressed: () {
                                   setState(() => _pending.removeAt(i));
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -224,26 +213,34 @@ class _MoneyScreenState extends State<MoneyScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataCard(
               leftAccentColor: palette.coral,
-              padding: const EdgeInsets.fromLTRB(18, 13, 16, 13),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+              child: Row(
                 children: [
-                  Text(
-                    'Price hike detected · Spotify',
-                    style: theme.textTheme.titleSmall,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Price hike detected · Spotify',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '26.00 → 29.00 $currency (+11.5%) · Renews in 4 days',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '26.00 → 29.00 $currency (+11.5%) · Renews in 4 days',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  const SizedBox(width: 8),
+                  const ShadBadge.destructive(child: Text('+11.5%')),
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataStaggeredReveal(
               index: 3,
               child: StrataCard(
@@ -255,26 +252,66 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         Text('Cash-flow forecast',
                             style: theme.textTheme.titleSmall),
                         const Spacer(),
-                        SegmentedButton<int>(
-                          showSelectedIcon: false,
-                          style: SegmentedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            textStyle: const TextStyle(fontSize: 11),
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: cs.muted,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          segments: const [
-                            ButtonSegment(value: 30, label: Text('30d')),
-                            ButtonSegment(value: 90, label: Text('90d')),
-                            ButtonSegment(value: 365, label: Text('1Y')),
-                          ],
-                          selected: {_forecastDays},
-                          onSelectionChanged: (s) => setState(() {
-                            _forecastDays = s.first;
-                            _selectedForecastIdx = 8;
-                          }),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final entry in const [
+                                (30, '30d'),
+                                (90, '90d'),
+                                (365, '1Y'),
+                              ])
+                                GestureDetector(
+                                  onTap: () => setState(() {
+                                    _forecastDays = entry.$1;
+                                    _selectedForecastIdx = 8;
+                                  }),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _forecastDays == entry.$1
+                                          ? cs.background
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(6),
+                                      boxShadow: _forecastDays == entry.$1
+                                          ? [
+                                              BoxShadow(
+                                                color: palette.shadowColor,
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      entry.$2,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: _forecastDays == entry.$1
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: _forecastDays == entry.$1
+                                            ? cs.foreground
+                                            : cs.mutedForeground,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
@@ -317,7 +354,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,11 +366,8 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         style: theme.textTheme.titleSmall,
                       ),
                       const Spacer(),
-                      Text(
-                        '+${_extraLoanPay.round()} $currency/mo',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: palette.body,
-                        ),
+                      ShadBadge.outline(
+                        child: Text('+${_extraLoanPay.round()} $currency/mo'),
                       ),
                     ],
                   ),

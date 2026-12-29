@@ -2,6 +2,17 @@
 
 All release notes are written in plain, everyday language so you always know what changed at a glance.
 
+## v0.3.5
+
+Strata's entire look and feel has been rebuilt on **shadcn/ui** — cleaner, sharper, and completely consistent across every screen.
+
+### Added & Upgraded
+- **Authentic shadcn/ui design system:** Rebuilt every button, card, badge, input field, switch, progress bar, dialog, and bottom dock on official **shadcn/ui** styling — crisp 1px borders, clean corners, calm spacing, and clear contrast.
+- **Crisp Lucide icons everywhere:** Replaced mixed icons across navigation, Mind, Body, Money, Relationships, Settings, and Quick Capture with sharp, matching Lucide line icons.
+- **12 official shadcn/ui themes:** Switch anytime between **Zinc**, **Slate**, **Stone**, **Blue**, **Green**, and **Rose** in both Light and Dark — defaulting to signature *Zinc Light* with optional automatic Day / Night switching (*Zinc Light* → *Zinc Dark*).
+- **Smooth upgrade from older versions:** Updating from v0.3.0 (or earlier) keeps all your data, habits, memories, and preferences, and seamlessly maps your old theme to its closest shadcn/ui match.
+- **Everything you already use stays intact:** Keeps the living **Sunrise / Sunset emblem** & app icon, 120Hz transitions, interactive finger-scrubbing graphs, Android Usage Access screen-time tracking, Focus timer, forgiving Habits, Life Pyramid, and offline Journal.
+
 ## v0.3.0
 
 Strata comes alive with a new **Sunrise / Sunset emblem**, smoother 120Hz motion, finger-scrubbing graphs, an upgraded first-time setup, and your first complete working pillar — **Mind**.

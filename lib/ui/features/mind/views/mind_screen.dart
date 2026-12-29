@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../../domain/models/mind_models.dart';
 import '../../../core/theme/strata_themes.dart';
@@ -69,6 +70,7 @@ class _MindScreenState extends State<MindScreen> {
             children: [
               Wrap(
                 spacing: 8,
+                runSpacing: 6,
                 children: [
                   for (final s in const ['PC', 'TV', 'Console', 'Tablet'])
                     ChoiceChip(
@@ -90,20 +92,18 @@ class _MindScreenState extends State<MindScreen> {
                 divisions: 15,
                 onChanged: (v) => setDialogState(() => minutes = v),
               ),
-              TextField(
+              ShadInput(
                 controller: noteController,
-                decoration: const InputDecoration(
-                  hintText: 'Optional note (e.g. YouTube, gaming)',
-                ),
+                placeholder: const Text('Optional note (e.g. YouTube)'),
               ),
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Save'),
             ),
@@ -146,26 +146,24 @@ class _MindScreenState extends State<MindScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              TextField(
+              ShadInput(
                 controller: titleCtrl,
                 autofocus: true,
-                decoration: const InputDecoration(hintText: 'Activity title'),
+                placeholder: const Text('Activity title'),
               ),
               const SizedBox(height: 8),
-              TextField(
+              ShadInput(
                 controller: subCtrl,
-                decoration: const InputDecoration(
-                  hintText: 'Short why (optional)',
-                ),
+                placeholder: const Text('Short why (optional)'),
               ),
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Add'),
             ),
@@ -197,10 +195,10 @@ class _MindScreenState extends State<MindScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              ShadInput(
                 controller: ctrl,
                 autofocus: true,
-                decoration: const InputDecoration(hintText: 'Habit name'),
+                placeholder: const Text('Habit name'),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -217,11 +215,11 @@ class _MindScreenState extends State<MindScreen> {
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Add'),
             ),
@@ -259,20 +257,20 @@ class _MindScreenState extends State<MindScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              TextField(
+              ShadInput(
                 controller: ctrl,
                 autofocus: true,
                 maxLines: 2,
-                decoration: const InputDecoration(hintText: 'Goal description'),
+                placeholder: const Text('Goal description'),
               ),
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Add'),
             ),
@@ -298,23 +296,23 @@ class _MindScreenState extends State<MindScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Shrink "${goal.title}" into one tiny step you can finish in 10 minutes and add it to Today.',
+              'Shrink "${goal.title}" into one tiny step you can finish in 10 minutes.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            TextField(
+            ShadInput(
               controller: ctrl,
               autofocus: true,
-              decoration: const InputDecoration(hintText: 'Tiny 10-minute step'),
+              placeholder: const Text('Tiny 10-minute step'),
             ),
           ],
         ),
         actions: [
-          TextButton(
+          ShadButton.ghost(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          ShadButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Add to Today'),
           ),
@@ -337,13 +335,14 @@ class _MindScreenState extends State<MindScreen> {
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
+        final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
         final palette = context.strataPalette;
 
         return Scaffold(
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 34),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 34),
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -352,24 +351,16 @@ class _MindScreenState extends State<MindScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'MIND',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: palette.mind,
-                            ),
-                          ),
+                          Text('MIND', style: theme.textTheme.labelSmall),
                           const SizedBox(height: 2),
                           Text('Focus & Plans',
                               style: theme.textTheme.headlineMedium),
                         ],
                       ),
                     ),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: palette.mind,
-                        minimumSize: const Size(0, 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
+                    ShadButton(
+                      size: ShadButtonSize.sm,
+                      leading: const Icon(LucideIcons.timer, size: 15),
                       onPressed: () =>
                           showFocusSessionSheet(context, widget.viewModel),
                       child: const Text('Focus'),
@@ -377,32 +368,62 @@ class _MindScreenState extends State<MindScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                SegmentedButton<_MindTab>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: _MindTab.focus, label: Text('Focus')),
-                    ButtonSegment(
-                      value: _MindTab.habits,
-                      label: Text('Habits & Plans'),
-                    ),
-                    ButtonSegment(
-                      value: _MindTab.journal,
-                      label: Text('Journal'),
-                    ),
-                  ],
-                  selected: {_tab},
-                  onSelectionChanged: (s) {
-                    HapticFeedback.selectionClick();
-                    setState(() => _tab = s.first);
-                  },
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: cs.muted,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: cs.border),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final item in const [
+                        (_MindTab.focus, 'Focus'),
+                        (_MindTab.habits, 'Habits & Plans'),
+                        (_MindTab.journal, 'Journal'),
+                      ])
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _tab = item.$1);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _tab == item.$1
+                                    ? cs.card
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                item.$2,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: _tab == item.$1
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: _tab == item.$1
+                                      ? cs.foreground
+                                      : cs.mutedForeground,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
+                  duration: const Duration(milliseconds: 200),
                   child: switch (_tab) {
-                    _MindTab.focus => _buildFocusView(theme, palette),
-                    _MindTab.habits => _buildHabitsAndPlansView(theme, palette),
-                    _MindTab.journal => _buildJournalView(theme, palette),
+                    _MindTab.focus => _buildFocusView(theme, cs, palette),
+                    _MindTab.habits =>
+                      _buildHabitsAndPlansView(theme, cs, palette),
+                    _MindTab.journal => _buildJournalView(theme, cs, palette),
                   },
                 ),
               ],
@@ -413,7 +434,11 @@ class _MindScreenState extends State<MindScreen> {
     );
   }
 
-  Widget _buildFocusView(ThemeData theme, StrataPalette palette) {
+  Widget _buildFocusView(
+    ThemeData theme,
+    ShadColorScheme cs,
+    StrataPalette palette,
+  ) {
     final vm = widget.viewModel;
     final st = vm.screenTime;
     final weeklyValues = st.hasPermission
@@ -428,34 +453,28 @@ class _MindScreenState extends State<MindScreen> {
       key: const ValueKey('mind_focus'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Android Usage Access Card
         StrataStaggeredReveal(
           index: 0,
           child: StrataCard(
             leftAccentColor: st.hasPermission ? palette.body : palette.mind,
-            padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: st.hasPermission
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Text(
-                            'LIVE ANDROID SCREEN TIME',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: palette.body,
-                            ),
+                          ShadBadge.secondary(
+                            child: const Text('Live Android Usage'),
                           ),
                           const Spacer(),
-                          IconButton(
-                            constraints: const BoxConstraints(),
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                          ShadIconButton.ghost(
+                            icon: const Icon(LucideIcons.refreshCw, size: 15),
                             onPressed: vm.refreshScreenTime,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           StrataAnimatedNumber(
@@ -473,18 +492,18 @@ class _MindScreenState extends State<MindScreen> {
                         ],
                       ),
                       if (st.topApps.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         for (final app in st.topApps.take(3))
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 5),
+                            padding: const EdgeInsets.only(bottom: 4),
                             child: Row(
                               children: [
                                 Expanded(
                                   child: Text(
                                     app.appName,
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color: palette.textPrimary,
-                                      fontWeight: FontWeight.w600,
+                                      color: cs.foreground,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
@@ -509,22 +528,17 @@ class _MindScreenState extends State<MindScreen> {
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: palette.mind,
-                          minimumSize: const Size(0, 38),
-                        ),
+                      ShadButton(
+                        size: ShadButtonSize.sm,
+                        leading: const Icon(LucideIcons.shield, size: 15),
                         onPressed: vm.openUsageAccessSettings,
-                        icon: const Icon(Icons.security_rounded, size: 17),
-                        label: const Text('Enable Usage Access'),
+                        child: const Text('Enable Usage Access'),
                       ),
                     ],
                   ),
           ),
         ),
-        const SizedBox(height: 14),
-
-        // 7-Day Interactive Bar Chart
+        const SizedBox(height: 12),
         StrataStaggeredReveal(
           index: 1,
           child: StrataCard(
@@ -540,12 +554,7 @@ class _MindScreenState extends State<MindScreen> {
                       style: theme.textTheme.titleSmall,
                     ),
                     const Spacer(),
-                    Text(
-                      _formatMinutes(selectedMins),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: palette.mind,
-                      ),
-                    ),
+                    ShadBadge.outline(child: Text(_formatMinutes(selectedMins))),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -565,9 +574,7 @@ class _MindScreenState extends State<MindScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 14),
-
-        // Quick Actions: 5s Guard + PC/TV Check-in
+        const SizedBox(height: 12),
         StrataStaggeredReveal(
           index: 2,
           child: Row(
@@ -579,7 +586,7 @@ class _MindScreenState extends State<MindScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.spa_outlined, color: palette.mind, size: 20),
+                      Icon(LucideIcons.wind, color: cs.foreground, size: 18),
                       const SizedBox(height: 8),
                       Text('5s Pause Guard', style: theme.textTheme.titleSmall),
                       Text('Interrupt scroll urge',
@@ -588,7 +595,7 @@ class _MindScreenState extends State<MindScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 10),
               Expanded(
                 child: StrataCard(
                   onTap: () => _showLogPcTvDialog(context),
@@ -596,7 +603,7 @@ class _MindScreenState extends State<MindScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.tv_outlined, color: palette.money, size: 20),
+                      Icon(LucideIcons.monitor, color: cs.foreground, size: 18),
                       const SizedBox(height: 8),
                       Text('PC / TV Time', style: theme.textTheme.titleSmall),
                       Text('${_formatMinutes(vm.todayPcTvMinutes)} today',
@@ -608,9 +615,7 @@ class _MindScreenState extends State<MindScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-
-        // Editable Real-Life Menu
+        const SizedBox(height: 12),
         StrataStaggeredReveal(
           index: 3,
           child: StrataCard(
@@ -622,15 +627,13 @@ class _MindScreenState extends State<MindScreen> {
                     Text('Instead of scrolling',
                         style: theme.textTheme.titleSmall),
                     const Spacer(),
-                    IconButton(
-                      constraints: const BoxConstraints(),
-                      padding: EdgeInsets.zero,
-                      icon: Icon(Icons.add_rounded, color: palette.mind),
+                    ShadIconButton.ghost(
+                      icon: const Icon(LucideIcons.plus, size: 17),
                       onPressed: () => _showAddIdeaDialog(context),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 SegmentedButton<String>(
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
@@ -651,27 +654,26 @@ class _MindScreenState extends State<MindScreen> {
                       style: theme.textTheme.bodySmall)
                 else
                   for (var i = 0; i < ideas.length; i++) ...[
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: [palette.mind, palette.body, palette.money][i % 3],
-                          shape: BoxShape.circle,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(ideas[i].title,
+                                  style: theme.textTheme.titleSmall),
+                              Text(ideas[i].subtitle,
+                                  style: theme.textTheme.bodySmall),
+                            ],
+                          ),
                         ),
-                      ),
-                      title: Text(ideas[i].title,
-                          style: theme.textTheme.titleSmall),
-                      subtitle: Text(ideas[i].subtitle,
-                          style: theme.textTheme.bodySmall),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 17),
-                        onPressed: () => vm.deleteRealLifeIdea(ideas[i].id),
-                      ),
+                        ShadIconButton.ghost(
+                          icon: const Icon(LucideIcons.x, size: 15),
+                          onPressed: () => vm.deleteRealLifeIdea(ideas[i].id),
+                        ),
+                      ],
                     ),
-                    if (i < ideas.length - 1) const Divider(height: 1),
+                    if (i < ideas.length - 1) const Divider(height: 10),
                   ],
               ],
             ),
@@ -681,7 +683,11 @@ class _MindScreenState extends State<MindScreen> {
     );
   }
 
-  Widget _buildHabitsAndPlansView(ThemeData theme, StrataPalette palette) {
+  Widget _buildHabitsAndPlansView(
+    ThemeData theme,
+    ShadColorScheme cs,
+    StrataPalette palette,
+  ) {
     final vm = widget.viewModel;
     final flowPct = (vm.overallHabitFlow * 100).round();
 
@@ -695,9 +701,9 @@ class _MindScreenState extends State<MindScreen> {
               StrataRingGauge(
                 progress: vm.overallHabitFlow,
                 color: palette.body,
-                trackColor: palette.bodySoft,
-                size: 62,
-                strokeWidth: 6.5,
+                trackColor: cs.muted,
+                size: 60,
+                strokeWidth: 6,
                 label: '$flowPct%',
                 sublabel: 'flow',
               ),
@@ -715,22 +721,21 @@ class _MindScreenState extends State<MindScreen> {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Add habit',
-                icon: Icon(Icons.add_circle_outline_rounded, color: palette.body),
+              ShadIconButton.ghost(
+                icon: const Icon(LucideIcons.plus, size: 18),
                 onPressed: () => _showAddHabitDialog(context),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         for (final group in const ['Morning', 'Daytime', 'Evening']) ...[
           () {
             final groupHabits =
                 vm.habits.where((h) => h.timeGroup == group).toList();
             if (groupHabits.isEmpty) return const SizedBox.shrink();
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 10),
               child: StrataCard(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -740,18 +745,18 @@ class _MindScreenState extends State<MindScreen> {
                     const SizedBox(height: 10),
                     for (var i = 0; i < groupHabits.length; i++) ...[
                       InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         onTap: () => vm.toggleHabit(groupHabits[i].id),
                         onLongPress: () => vm.deleteHabit(groupHabits[i].id),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
                             children: [
                               StrataRingGauge(
                                 progress: vm.habitFlowFor(groupHabits[i].id),
                                 color: palette.body,
-                                trackColor: palette.bodySoft,
-                                size: 36,
+                                trackColor: cs.muted,
+                                size: 34,
                                 strokeWidth: 3.5,
                                 label:
                                     '${(vm.habitFlowFor(groupHabits[i].id) * 100).round()}',
@@ -765,8 +770,8 @@ class _MindScreenState extends State<MindScreen> {
                               ),
                               StrataSpringCheck(
                                 isDone: vm.isHabitDoneToday(groupHabits[i].id),
-                                activeColor: palette.body,
-                                borderColor: palette.border,
+                                activeColor: cs.primary,
+                                borderColor: cs.border,
                               ),
                             ],
                           ),
@@ -780,15 +785,15 @@ class _MindScreenState extends State<MindScreen> {
             );
           }(),
         ],
-        const SizedBox(height: 4),
         Row(
           children: [
             Text('CONNECTED LIFE PYRAMID', style: theme.textTheme.labelSmall),
             const Spacer(),
-            TextButton.icon(
+            ShadButton.ghost(
+              size: ShadButtonSize.sm,
+              leading: const Icon(LucideIcons.plus, size: 15),
               onPressed: () => _showAddGoalDialog(context),
-              icon: const Icon(Icons.add_rounded, size: 17),
-              label: const Text('Goal'),
+              child: const Text('Goal'),
             ),
           ],
         ),
@@ -805,30 +810,20 @@ class _MindScreenState extends State<MindScreen> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      goal.tier.toUpperCase(),
-                      style: theme.textTheme.labelSmall,
-                    ),
+                    ShadBadge.outline(child: Text(goal.tier)),
                     const Spacer(),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: Size.zero,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                      ),
+                    ShadButton.ghost(
+                      size: ShadButtonSize.sm,
                       onPressed: () => _showUnstickMe(context, goal),
                       child: const Text('Unstick Me'),
                     ),
-                    IconButton(
-                      constraints: const BoxConstraints(),
-                      padding: const EdgeInsets.all(4),
-                      icon: const Icon(Icons.close_rounded, size: 16),
+                    ShadIconButton.ghost(
+                      icon: const Icon(LucideIcons.x, size: 15),
                       onPressed: () => vm.deleteLifeGoal(goal.id),
                     ),
                   ],
                 ),
+                const SizedBox(height: 6),
                 Text(goal.title, style: theme.textTheme.titleSmall),
                 Slider(
                   value: goal.progress,
@@ -843,7 +838,11 @@ class _MindScreenState extends State<MindScreen> {
     );
   }
 
-  Widget _buildJournalView(ThemeData theme, StrataPalette palette) {
+  Widget _buildJournalView(
+    ThemeData theme,
+    ShadColorScheme cs,
+    StrataPalette palette,
+  ) {
     final vm = widget.viewModel;
     final query = _journalSearch.trim().toLowerCase();
     final filtered = query.isEmpty
@@ -862,27 +861,19 @@ class _MindScreenState extends State<MindScreen> {
             children: [
               Text('Brain dump', style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
-              TextField(
+              ShadInput(
                 controller: _journalController,
                 maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Unload a thought instead of scrolling...',
-                ),
+                placeholder:
+                    const Text('Unload a thought instead of scrolling...'),
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Text(
-                    'Tagged: ${vm.currentEnergy}',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  ShadBadge.secondary(child: Text(vm.currentEnergy)),
                   const Spacer(),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: palette.mind,
-                      minimumSize: const Size(0, 38),
-                    ),
+                  ShadButton(
+                    size: ShadButtonSize.sm,
                     onPressed: () async {
                       final text = _journalController.text.trim();
                       if (text.isEmpty) return;
@@ -896,19 +887,17 @@ class _MindScreenState extends State<MindScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        TextField(
+        const SizedBox(height: 12),
+        ShadInput(
           controller: _searchController,
           onChanged: (v) => setState(() => _journalSearch = v),
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search_rounded, size: 19),
-            hintText: 'Search journal offline...',
-          ),
+          leading: Icon(LucideIcons.search, size: 16, color: cs.mutedForeground),
+          placeholder: const Text('Search journal offline...'),
         ),
         const SizedBox(height: 12),
         if (filtered.isEmpty)
           StrataCard(
-            backgroundColor: palette.cardAlt,
+            backgroundColor: cs.muted,
             child: Text(
               query.isEmpty
                   ? 'Your private offline journal is empty.'
@@ -930,19 +919,17 @@ class _MindScreenState extends State<MindScreen> {
                         style: theme.textTheme.bodySmall,
                       ),
                       const Spacer(),
-                      IconButton(
-                        constraints: const BoxConstraints(),
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(Icons.close_rounded, size: 16),
+                      ShadIconButton.ghost(
+                        icon: const Icon(LucideIcons.x, size: 15),
                         onPressed: () => vm.deleteJournalEntry(entry.id),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     entry.body,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: palette.textPrimary,
+                      color: cs.foreground,
                     ),
                   ),
                 ],

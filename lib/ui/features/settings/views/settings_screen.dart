@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../../domain/models/app_settings.dart';
 import '../../../../domain/models/strata_module.dart';
@@ -21,18 +22,17 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Your name'),
-        content: TextField(
+        content: ShadInput(
           controller: controller,
           autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'First name'),
+          placeholder: const Text('First name'),
         ),
         actions: [
-          TextButton(
+          ShadButton.ghost(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          ShadButton(
             onPressed: () => Navigator.of(context).pop(controller.text.trim()),
             child: const Text('Save'),
           ),
@@ -65,8 +65,9 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(code),
                 trailing: code == current
                     ? Icon(
-                        Icons.check_rounded,
-                        color: context.strataPalette.accent,
+                        LucideIcons.check,
+                        size: 18,
+                        color: ShadTheme.of(context).colorScheme.primary,
                       )
                     : null,
                 onTap: () => Navigator.of(context).pop(code),
@@ -123,7 +124,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    child: ShadButton(
                       onPressed: () => Navigator.of(context).pop(minutes),
                       child: const Text('Save Goal'),
                     ),
@@ -145,6 +146,7 @@ class SettingsScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
+        final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
         final palette = context.strataPalette;
         final settings = viewModel.settings;
@@ -157,7 +159,8 @@ class SettingsScreen extends StatelessWidget {
             'New version ${viewModel.availableRelease?.tagName ?? ''} available!',
           UpdateStatus.downloading =>
             'Downloading… ${(viewModel.downloadProgress * 100).round()}%',
-          UpdateStatus.needsInstallPermission => 'Tap to allow installing updates.',
+          UpdateStatus.needsInstallPermission =>
+            'Tap to allow installing updates.',
           UpdateStatus.readyToInstall => 'Downloaded and ready to install.',
           UpdateStatus.error =>
             viewModel.updateError ?? 'Could not check for updates.',
@@ -167,7 +170,7 @@ class SettingsScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: const Text('Settings')),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
             children: [
               StrataCard(
                 padding: const EdgeInsets.all(14),
@@ -179,9 +182,18 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Strata', style: theme.textTheme.titleMedium),
+                          Row(
+                            children: [
+                              Text('Strata', style: theme.textTheme.titleMedium),
+                              const SizedBox(width: 8),
+                              ShadBadge.secondary(
+                                child: Text('v${viewModel.currentVersion}'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
                           Text(
-                            'v${viewModel.currentVersion} · ${isNightTime(DateTime.now()) ? "Sunset" : "Sunrise"} emblem',
+                            '${isNightTime(DateTime.now()) ? "Sunset" : "Sunrise"} emblem · shadcn/ui',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -192,26 +204,26 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text('APPEARANCE', style: theme.textTheme.labelSmall),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               StrataCard(
                 onTap: () => context.push('/settings/themes'),
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
                     Container(
-                      width: 42,
-                      height: 42,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: activeTheme.background,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: palette.accent, width: 2),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: cs.primary, width: 1.8),
                       ),
                       child: Center(
                         child: Container(
                           width: 14,
                           height: 14,
                           decoration: BoxDecoration(
-                            color: palette.accent,
+                            color: cs.primary,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -222,19 +234,24 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Theme Studio', style: theme.textTheme.titleMedium),
+                          Text('Theme Studio',
+                              style: theme.textTheme.titleMedium),
                           Text(
-                            '${activeTheme.name} · 8 themes + custom accent',
+                            '${activeTheme.name} · 12 shadcn/ui themes',
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: palette.textSecondary),
+                    Icon(
+                      LucideIcons.chevronRight,
+                      size: 18,
+                      color: cs.mutedForeground,
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               Text('CORE PILLARS', style: theme.textTheme.labelSmall),
               const SizedBox(height: 8),
               StrataCard(
@@ -242,19 +259,12 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     for (var i = 0; i < StrataModule.values.length; i++) ...[
-                      SwitchListTile(
-                        secondary: Icon(
-                          StrataModule.values[i].icon,
-                          color: palette.colorForPillar(StrataModule.values[i].id),
-                        ),
-                        title: Text(
-                          StrataModule.values[i].title,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          StrataModule.values[i].subtitle,
-                          style: theme.textTheme.bodySmall,
-                        ),
+                      _ShadSwitchRow(
+                        icon: StrataModule.values[i].icon,
+                        iconColor:
+                            palette.colorForPillar(StrataModule.values[i].id),
+                        title: StrataModule.values[i].title,
+                        subtitle: StrataModule.values[i].subtitle,
                         value: settings.enabledModules
                             .contains(StrataModule.values[i]),
                         onChanged: (enabled) => viewModel.toggleModule(
@@ -263,12 +273,12 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       if (i < StrataModule.values.length - 1)
-                        const Divider(height: 1),
+                        Divider(height: 1, color: cs.border),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               Text('MINI-MODULES (PLANNED)', style: theme.textTheme.labelSmall),
               const SizedBox(height: 8),
               StrataCard(
@@ -276,19 +286,11 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     for (var i = 0; i < kPlannedMiniModules.length; i++) ...[
-                      SwitchListTile(
-                        secondary: Icon(
-                          kPlannedMiniModules[i].icon,
-                          color: palette.textSecondary,
-                        ),
-                        title: Text(
-                          kPlannedMiniModules[i].title,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        subtitle: Text(
-                          kPlannedMiniModules[i].subtitle,
-                          style: theme.textTheme.bodySmall,
-                        ),
+                      _ShadSwitchRow(
+                        icon: kPlannedMiniModules[i].icon,
+                        iconColor: cs.mutedForeground,
+                        title: kPlannedMiniModules[i].title,
+                        subtitle: kPlannedMiniModules[i].subtitle,
                         value: settings.enabledMiniModules
                             .contains(kPlannedMiniModules[i].id),
                         onChanged: (enabled) => viewModel.toggleMiniModule(
@@ -297,105 +299,74 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       if (i < kPlannedMiniModules.length - 1)
-                        const Divider(height: 1),
+                        Divider(height: 1, color: cs.border),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               Text('PREFERENCES & PRIVACY', style: theme.textTheme.labelSmall),
               const SizedBox(height: 8),
               StrataCard(
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.lightbulb_outline_rounded),
-                      title: Text(
-                        'What Strata Knows',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        '${viewModel.memories.length} editable on-device insights',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    _SettingsNavRow(
+                      icon: LucideIcons.lightbulb,
+                      title: 'What Strata Knows',
+                      subtitle:
+                          '${viewModel.memories.length} editable on-device insights',
                       onTap: () => context.push('/memory'),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.person_outline_rounded),
-                      title: Text('Name', style: theme.textTheme.titleSmall),
-                      subtitle: Text(
-                        settings.displayName.isEmpty
-                            ? 'Not set'
-                            : settings.displayName,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    Divider(height: 1, color: cs.border),
+                    _SettingsNavRow(
+                      icon: LucideIcons.user,
+                      title: 'Name',
+                      subtitle: settings.displayName.isEmpty
+                          ? 'Not set'
+                          : settings.displayName,
                       onTap: () => _editName(context),
                     ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.straighten_rounded),
-                      title: Text('Metric units', style: theme.textTheme.titleSmall),
-                      subtitle: Text(
-                        settings.unitSummary,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                    Divider(height: 1, color: cs.border),
+                    _ShadSwitchRow(
+                      icon: LucideIcons.ruler,
+                      iconColor: cs.mutedForeground,
+                      title: 'Metric units',
+                      subtitle: settings.unitSummary,
                       value: settings.useMetricUnits,
                       onChanged: (value) =>
                           viewModel.updatePreferences(useMetricUnits: value),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.currency_exchange_rounded),
-                      title: Text('Currency', style: theme.textTheme.titleSmall),
-                      subtitle: Text(
-                        settings.currencyCode,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    Divider(height: 1, color: cs.border),
+                    _SettingsNavRow(
+                      icon: LucideIcons.coins,
+                      title: 'Currency',
+                      subtitle: settings.currencyCode,
                       onTap: () => _editCurrency(context),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.hourglass_bottom_rounded),
-                      title: Text('Phone goal', style: theme.textTheme.titleSmall),
-                      subtitle: Text(
-                        settings.formattedScreenTimeGoal,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    Divider(height: 1, color: cs.border),
+                    _SettingsNavRow(
+                      icon: LucideIcons.hourglass,
+                      title: 'Phone goal',
+                      subtitle: settings.formattedScreenTimeGoal,
                       onTap: () => _editScreenTimeGoal(context),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.security_rounded),
-                      title: Text(
-                        'Android Usage Access',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        viewModel.screenTime.hasPermission
-                            ? 'Connected · live screen time active'
-                            : 'Tap to connect local phone usage tracking',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    Divider(height: 1, color: cs.border),
+                    _SettingsNavRow(
+                      icon: LucideIcons.shieldCheck,
+                      title: 'Android Usage Access',
+                      subtitle: viewModel.screenTime.hasPermission
+                          ? 'Connected · live screen time active'
+                          : 'Tap to connect local phone usage tracking',
                       onTap: () => viewModel.openUsageAccessSettings(),
                     ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.qr_code_scanner_rounded),
-                      title: Text(
-                        'Online food lookup',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        'Allow Open Food Facts barcode search when online.',
-                        style: theme.textTheme.bodySmall,
-                      ),
+                    Divider(height: 1, color: cs.border),
+                    _ShadSwitchRow(
+                      icon: LucideIcons.scanBarcode,
+                      iconColor: cs.mutedForeground,
+                      title: 'Online food lookup',
+                      subtitle:
+                          'Allow Open Food Facts barcode search when online.',
                       value: settings.onlineFoodLookupEnabled,
                       onChanged: (value) => viewModel.updatePreferences(
                         onlineFoodLookupEnabled: value,
@@ -404,84 +375,92 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               Text('FEEDBACK & UPDATES', style: theme.textTheme.labelSmall),
               const SizedBox(height: 8),
               StrataCard(
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.edit_note_rounded),
-                      title: Text(
-                        'Wishlist & Bugs scratchpad',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        '${viewModel.scratchpadNotes.length} notes saved locally',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                    _SettingsNavRow(
+                      icon: LucideIcons.notebookPen,
+                      title: 'Wishlist & Bugs scratchpad',
+                      subtitle:
+                          '${viewModel.scratchpadNotes.length} notes saved locally',
                       onTap: () => context.push('/settings/scratchpad'),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: Icon(
-                        Icons.system_update_rounded,
-                        color: viewModel.availableRelease != null
-                            ? palette.accent
-                            : palette.textSecondary,
+                    Divider(height: 1, color: cs.border),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      title: Text(
-                        'Strata v${viewModel.currentVersion}',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        updateSubtitle,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: viewModel.availableRelease != null
-                          ? FilledButton(
-                              onPressed: () => showUpdateSheet(context, viewModel),
+                      child: Row(
+                        children: [
+                          Icon(
+                            LucideIcons.download,
+                            size: 18,
+                            color: viewModel.availableRelease != null
+                                ? cs.primary
+                                : cs.mutedForeground,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Strata v${viewModel.currentVersion}',
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  updateSubtitle,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          if (viewModel.availableRelease != null)
+                            ShadButton(
+                              size: ShadButtonSize.sm,
+                              onPressed: () =>
+                                  showUpdateSheet(context, viewModel),
                               child: const Text('Update'),
                             )
-                          : OutlinedButton(
-                              onPressed: viewModel.updateStatus ==
-                                      UpdateStatus.checking
-                                  ? null
-                                  : () async {
-                                      await viewModel.checkForUpdates();
-                                      if (context.mounted &&
-                                          viewModel.availableRelease != null) {
-                                        await showUpdateSheet(context, viewModel);
-                                      }
-                                    },
+                          else
+                            ShadButton.outline(
+                              size: ShadButtonSize.sm,
+                              enabled: viewModel.updateStatus !=
+                                  UpdateStatus.checking,
+                              onPressed: () async {
+                                await viewModel.checkForUpdates();
+                                if (context.mounted &&
+                                    viewModel.availableRelease != null) {
+                                  await showUpdateSheet(context, viewModel);
+                                }
+                              },
                               child: const Text('Check'),
                             ),
+                        ],
+                      ),
                     ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.autorenew_rounded),
-                      title: Text(
-                        'Check on launch',
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      subtitle: Text(
-                        'Checks GitHub Releases silently on startup.',
-                        style: theme.textTheme.bodySmall,
-                      ),
+                    Divider(height: 1, color: cs.border),
+                    _ShadSwitchRow(
+                      icon: LucideIcons.refreshCw,
+                      iconColor: cs.mutedForeground,
+                      title: 'Check on launch',
+                      subtitle: 'Checks GitHub Releases silently on startup.',
                       value: settings.checkUpdatesOnLaunch,
                       onChanged: (value) => viewModel.updatePreferences(
                         checkUpdatesOnLaunch: value,
                       ),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      leading: const Icon(Icons.replay_rounded),
-                      title: Text(
-                        'Replay first-time setup',
-                        style: theme.textTheme.titleSmall,
-                      ),
+                    Divider(height: 1, color: cs.border),
+                    _SettingsNavRow(
+                      icon: LucideIcons.rotateCcw,
+                      title: 'Replay first-time setup',
                       onTap: () => viewModel.resetOnboarding(),
                     ),
                   ],
@@ -491,6 +470,105 @@ class SettingsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ShadSwitchRow extends StatelessWidget {
+  const _ShadSwitchRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: iconColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 1),
+                  Text(subtitle, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            ShadSwitch(
+              value: value,
+              onChanged: onChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsNavRow extends StatelessWidget {
+  const _SettingsNavRow({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: cs.mutedForeground),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleSmall),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 1),
+                    Text(subtitle!, style: theme.textTheme.bodySmall),
+                  ],
+                ],
+              ),
+            ),
+            Icon(
+              LucideIcons.chevronRight,
+              size: 16,
+              color: cs.mutedForeground,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'ui/core/router/app_router.dart';
 import 'ui/features/app_state/app_view_model.dart';
@@ -43,12 +44,24 @@ class _StrataAppState extends State<StrataApp> with WidgetsBindingObserver {
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
-        return MaterialApp.router(
-          title: 'Strata',
-          debugShowCheckedModeBanner: false,
-          theme: widget.viewModel.resolvedThemeData,
-          themeAnimationDuration: const Duration(milliseconds: 220),
-          routerConfig: _router,
+        final shadTheme = widget.viewModel.resolvedShadThemeData;
+        final isDark = widget.viewModel.activeTheme.isDark;
+        return ShadApp.custom(
+          theme: shadTheme,
+          darkTheme: shadTheme,
+          themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+          appBuilder: (context) {
+            return MaterialApp.router(
+              title: 'Strata',
+              debugShowCheckedModeBanner: false,
+              theme: widget.viewModel.resolvedThemeData,
+              themeAnimationDuration: const Duration(milliseconds: 220),
+              localizationsDelegates: const [
+                GlobalShadLocalizations.delegate,
+              ],
+              routerConfig: _router,
+            );
+          },
         );
       },
     );

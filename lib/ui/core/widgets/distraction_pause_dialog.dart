@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../features/app_state/app_view_model.dart';
 import '../theme/strata_themes.dart';
@@ -13,7 +14,7 @@ Future<void> showDistractionPauseDialog(
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    transitionDuration: const Duration(milliseconds: 240),
+    transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (context, _, _) => _DistractionPauseScreen(viewModel: viewModel),
     transitionBuilder: (context, animation, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
@@ -80,6 +81,7 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
 
@@ -91,17 +93,15 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
+                child: ShadButton.ghost(
+                  size: ShadButtonSize.sm,
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text('Close'),
                 ),
               ),
               const Spacer(),
-              Text(
-                'INTENTION PAUSE',
-                style: theme.textTheme.labelSmall?.copyWith(color: palette.mind),
-              ),
-              const SizedBox(height: 12),
+              const ShadBadge.secondary(child: Text('Intention pause')),
+              const SizedBox(height: 14),
               Text(
                 'One slow breath before opening Shorts',
                 textAlign: TextAlign.center,
@@ -111,31 +111,34 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
               AnimatedBuilder(
                 animation: _pulseController,
                 builder: (context, _) {
-                  final scale = 0.92 + (_pulseController.value * 0.16);
+                  final scale = 0.92 + (_pulseController.value * 0.14);
                   return SizedBox(
-                    width: 156,
-                    height: 156,
+                    width: 152,
+                    height: 152,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         Transform.scale(
                           scale: scale,
                           child: Container(
-                            width: 146,
-                            height: 146,
+                            width: 140,
+                            height: 140,
                             decoration: BoxDecoration(
-                              color: palette.mindSoft,
+                              color: cs.muted,
                               shape: BoxShape.circle,
                             ),
                           ),
                         ),
                         Container(
-                          width: 98,
-                          height: 98,
+                          width: 96,
+                          height: 96,
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
+                            color: cs.card,
                             shape: BoxShape.circle,
-                            border: Border.all(color: palette.mind, width: 2),
+                            border: Border.all(
+                              color: _secondsLeft > 0 ? cs.foreground : palette.body,
+                              width: 1.5,
+                            ),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +147,7 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
                                 _secondsLeft > 0 ? '$_secondsLeft' : '✓',
                                 style: theme.textTheme.displaySmall?.copyWith(
                                   color: _secondsLeft > 0
-                                      ? palette.textPrimary
+                                      ? cs.foreground
                                       : palette.body,
                                 ),
                               ),
@@ -174,26 +177,24 @@ class _DistractionPauseScreenState extends State<_DistractionPauseScreen>
                     'Stressed',
                     'Eating alone',
                   ])
-                    ActionChip(
-                      label: Text(reason),
+                    ShadButton.outline(
+                      size: ShadButtonSize.sm,
                       onPressed: () => _logTrigger(reason),
+                      child: Text(reason),
                     ),
                 ],
               ),
               const Spacer(),
-              SizedBox(
+              ShadButton(
                 width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: palette.mind),
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Returned to your day')),
-                    );
-                  },
-                  child: const Text('Return to my day'),
-                ),
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Returned to your day')),
+                  );
+                },
+                child: const Text('Return to my day'),
               ),
             ],
           ),

@@ -25,18 +25,25 @@ class SettingsRepository {
   static const _kCheckUpdates = 'check_updates_on_launch';
 
   static const Map<String, String> _legacyThemeMap = {
-    'quiet_obsidian': 'graphite_vivid',
-    'pure_oled': 'pure_oled',
-    'forest_moss': 'espresso_matte',
-    'midnight_indigo': 'midnight_ink',
-    'deep_espresso': 'espresso_matte',
-    'eink_dark': 'graphite_vivid',
-    'warm_paper': 'warm_alabaster',
-    'sage_sand': 'botanical_studio',
-    'terracotta_clay': 'warm_alabaster',
-    'nordic_slate': 'nordic_mist',
-    'soft_lavender': 'daylight_crisp',
-    'eink_light': 'daylight_crisp',
+    'quiet_obsidian': 'zinc_dark',
+    'pure_oled': 'zinc_dark',
+    'forest_moss': 'green_dark',
+    'midnight_indigo': 'slate_dark',
+    'deep_espresso': 'stone_dark',
+    'eink_dark': 'zinc_dark',
+    'warm_paper': 'stone_light',
+    'sage_sand': 'green_light',
+    'terracotta_clay': 'stone_light',
+    'nordic_slate': 'slate_light',
+    'soft_lavender': 'zinc_light',
+    'eink_light': 'zinc_light',
+    'daylight_crisp': 'zinc_light',
+    'graphite_vivid': 'zinc_dark',
+    'warm_alabaster': 'stone_light',
+    'midnight_ink': 'slate_dark',
+    'nordic_mist': 'slate_light',
+    'botanical_studio': 'green_light',
+    'espresso_matte': 'stone_dark',
   };
 
   AppSettings load() {
@@ -56,9 +63,11 @@ class SettingsRepository {
     final savedMini = _prefs.getStringList(_kEnabledMiniModules);
     final rawThemeId = _prefs.getString(_kThemeId);
     final resolvedThemeId = rawThemeId == null
-        ? 'daylight_crisp'
+        ? 'zinc_light'
         : (_legacyThemeMap[rawThemeId] ?? rawThemeId);
 
+    final rawDayId = _prefs.getString(_kDayThemeId);
+    final rawNightId = _prefs.getString(_kNightThemeId);
     final customAccent = _prefs.getInt(_kCustomAccent);
 
     return AppSettings(
@@ -69,8 +78,12 @@ class SettingsRepository {
           ? customAccent
           : null,
       autoDayNightTheme: _prefs.getBool(_kAutoDayNight) ?? false,
-      dayThemeId: _prefs.getString(_kDayThemeId) ?? 'daylight_crisp',
-      nightThemeId: _prefs.getString(_kNightThemeId) ?? 'graphite_vivid',
+      dayThemeId: rawDayId == null
+          ? 'zinc_light'
+          : (_legacyThemeMap[rawDayId] ?? rawDayId),
+      nightThemeId: rawNightId == null
+          ? 'zinc_dark'
+          : (_legacyThemeMap[rawNightId] ?? rawNightId),
       enabledModules: modules,
       enabledMiniModules: savedMini == null
           ? const {'sleep', 'workouts'}

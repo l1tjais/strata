@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../theme/strata_themes.dart';
 
+/// Crisp `ui.shadcn.com` card built on [ShadTheme] tokens with subtle `1px`
+/// border, `12px` radius, optional accent edge, and tactile press feedback.
 class StrataCard extends StatefulWidget {
   const StrataCard({
     super.key,
@@ -13,7 +16,7 @@ class StrataCard extends StatefulWidget {
     this.backgroundColor,
     this.topAccentColor,
     this.leftAccentColor,
-    this.borderRadius = 22,
+    this.borderRadius = 12,
   });
 
   final Widget child;
@@ -32,32 +35,13 @@ class StrataCard extends StatefulWidget {
 class _StrataCardState extends State<StrataCard> {
   bool _pressed = false;
 
-  void _handleTapDown(TapDownDetails _) {
-    if (widget.onTap != null) {
-      setState(() => _pressed = true);
-    }
-  }
-
-  void _handleTapCancel() {
-    if (_pressed) setState(() => _pressed = false);
-  }
-
-  void _handleTap() {
-    if (_pressed) setState(() => _pressed = false);
-    if (widget.onTap != null) {
-      HapticFeedback.selectionClick();
-      widget.onTap!();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final cs = ShadTheme.of(context).colorScheme;
     final palette = context.strataPalette;
     final radius = BorderRadius.circular(widget.borderRadius);
 
     Widget content = Padding(padding: widget.padding, child: widget.child);
-
     if (widget.topAccentColor != null || widget.leftAccentColor != null) {
       content = Stack(
         children: [
@@ -67,7 +51,7 @@ class _StrataCardState extends State<StrataCard> {
               top: 0,
               left: 0,
               right: 0,
-              height: 3,
+              height: 2.5,
               child: ColoredBox(color: widget.topAccentColor!),
             ),
           if (widget.leftAccentColor != null)
@@ -75,7 +59,7 @@ class _StrataCardState extends State<StrataCard> {
               top: 0,
               bottom: 0,
               left: 0,
-              width: 3.5,
+              width: 3,
               child: ColoredBox(color: widget.leftAccentColor!),
             ),
         ],
@@ -84,36 +68,35 @@ class _StrataCardState extends State<StrataCard> {
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
-        color: widget.backgroundColor ?? scheme.surface,
+        color: widget.backgroundColor ?? cs.card,
         borderRadius: radius,
-        border: Border.all(color: widget.borderColor ?? palette.border, width: 1),
-        boxShadow: palette.shadowColor.a > 0
-            ? [
-                BoxShadow(
-                  color: palette.shadowColor,
-                  blurRadius: 14,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
+        border: Border.all(color: widget.borderColor ?? cs.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowColor,
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: content,
-      ),
+      child: ClipRRect(borderRadius: radius, child: content),
     );
 
     if (widget.onTap == null) return card;
 
     return AnimatedScale(
-      scale: _pressed ? 0.975 : 1.0,
-      duration: const Duration(milliseconds: 140),
+      scale: _pressed ? 0.985 : 1.0,
+      duration: const Duration(milliseconds: 120),
       curve: Curves.easeOutCubic,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _handleTapDown,
-        onTapCancel: _handleTapCancel,
-        onTap: _handleTap,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: () {
+          setState(() => _pressed = false);
+          HapticFeedback.selectionClick();
+          widget.onTap!();
+        },
         child: card,
       ),
     );

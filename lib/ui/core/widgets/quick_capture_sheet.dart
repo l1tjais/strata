@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../domain/use_cases/smart_capture_parser.dart';
 import '../../features/app_state/app_view_model.dart';
@@ -76,17 +77,15 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              ShadInput(
                 controller: controller,
                 autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'What matters most today?',
-                ),
+                placeholder: const Text('What matters most today?'),
               ),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
+                runSpacing: 6,
                 children: [
                   for (final entry in const [
                     ('mind', 'Mind'),
@@ -104,11 +103,11 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Add'),
             ),
@@ -125,40 +124,41 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
     final parsed = _parsed;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    final tiles = <(String, String, Color, VoidCallback)>[
-      ('Weight', '78.2 kg', palette.body, () {
+    final tiles = <(String, IconData, VoidCallback)>[
+      ('Weight', LucideIcons.activity, () {
         _controller.text = '78.2 kg';
         _onChanged(_controller.text);
       }),
-      ('Meal', '620 kcal 52p', palette.coral, () {
+      ('Meal', LucideIcons.utensils, () {
         _controller.text = '620 kcal 52p';
         _onChanged(_controller.text);
       }),
-      ('Expense', '45 lei Lidl', palette.money, () {
+      ('Expense', LucideIcons.wallet, () {
         _controller.text = '45 lei Lidl';
         _onChanged(_controller.text);
       }),
-      ('Priority', '', palette.mind, _openAddPriority),
-      ('Energy', '', palette.relationships, () {
+      ('Priority', LucideIcons.listChecks, _openAddPriority),
+      ('Energy', LucideIcons.zap, () {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tap your energy pill right on Today')),
+          const SnackBar(content: Text('Tap your energy level right on Today')),
         );
       }),
-      ('PC / TV', '60m PC', palette.mind, () {
+      ('PC / TV', LucideIcons.monitor, () {
         _controller.text = '60m PC';
         _onChanged(_controller.text);
       }),
-      ('Sleep', '7h 30m sleep', palette.body, () {
+      ('Sleep', LucideIcons.moon, () {
         _controller.text = '7h 30m sleep';
         _onChanged(_controller.text);
       }),
-      ('Note', 'Idea: ', palette.money, () {
+      ('Note', LucideIcons.notebookPen, () {
         _controller.text = 'Idea: ';
         _controller.selection =
             TextSelection.collapsed(offset: _controller.text.length);
@@ -177,18 +177,15 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
               children: [
                 Text('Quick Capture', style: theme.textTheme.headlineSmall),
                 const Spacer(),
-                Text('100% on-device', style: theme.textTheme.bodySmall),
+                const ShadBadge.secondary(child: Text('On-device')),
               ],
             ),
             const SizedBox(height: 12),
-            TextField(
+            ShadInput(
               controller: _controller,
-              autofocus: false,
               onChanged: _onChanged,
               onSubmitted: (_) => _saveParsed(),
-              decoration: const InputDecoration(
-                hintText: 'Try "78.2 kg", "45 lei Lidl", "90m PC"...',
-              ),
+              placeholder: const Text('Try "78.2 kg", "45 lei Lidl", "90m PC"...'),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -196,12 +193,12 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
               runSpacing: 6,
               children: [
                 for (final sample in _samples)
-                  ActionChip(
-                    label: Text(sample, style: const TextStyle(fontSize: 12)),
+                  ShadBadge.outline(
                     onPressed: () {
                       _controller.text = sample;
                       _onChanged(sample);
                     },
+                    child: Text(sample),
                   ),
               ],
             ),
@@ -210,9 +207,11 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: palette.cardAlt,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: palette.colorForPillar(parsed.pillarId)),
+                  color: cs.muted,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: palette.colorForPillar(parsed.pillarId),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -234,7 +233,8 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    FilledButton(
+                    ShadButton(
+                      size: ShadButtonSize.sm,
                       onPressed: _saveParsed,
                       child: const Text('Save'),
                     ),
@@ -243,7 +243,7 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
               )
             else
               Text(
-                'Type anything above or tap a quick tile below.',
+                'Type naturally above or pick a shortcut below.',
                 style: theme.textTheme.bodySmall,
               ),
             const SizedBox(height: 16),
@@ -253,36 +253,33 @@ class _QuickCaptureSheetBodyState extends State<_QuickCaptureSheetBody> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              childAspectRatio: 1.45,
+              childAspectRatio: 1.38,
               children: [
                 for (final tile in tiles)
                   InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(8),
                     onTap: () {
                       HapticFeedback.selectionClick();
-                      tile.$4();
+                      tile.$3();
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: palette.cardAlt,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: palette.border),
+                        color: cs.card,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: cs.border),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: tile.$3,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
+                          Icon(tile.$2, size: 17, color: cs.foreground),
+                          const SizedBox(height: 5),
                           Text(
                             tile.$1,
-                            style: theme.textTheme.labelLarge?.copyWith(fontSize: 11.5),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: cs.foreground,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 11.5,
+                            ),
                           ),
                         ],
                       ),

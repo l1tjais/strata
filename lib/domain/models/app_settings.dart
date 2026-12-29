@@ -32,11 +32,11 @@ class AppSettings {
   const AppSettings({
     this.displayName = '',
     this.hasCompletedOnboarding = false,
-    this.themeId = 'daylight_crisp',
+    this.themeId = 'zinc_light',
     this.customAccentArgb,
     this.autoDayNightTheme = false,
-    this.dayThemeId = 'daylight_crisp',
-    this.nightThemeId = 'graphite_vivid',
+    this.dayThemeId = 'zinc_light',
+    this.nightThemeId = 'zinc_dark',
     this.enabledModules = const {
       StrataModule.mind,
       StrataModule.body,

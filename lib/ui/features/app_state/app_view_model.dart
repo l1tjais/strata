@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../data/repositories/life_data_repository.dart';
 import '../../../data/repositories/mind_repository.dart';
@@ -49,6 +50,13 @@ class AppViewModel extends ChangeNotifier {
 
   StrataThemePreset get activeTheme => resolveActiveTheme(_settings);
 
+  ShadThemeData get resolvedShadThemeData {
+    final override = _settings.customAccentArgb != null
+        ? Color(_settings.customAccentArgb!)
+        : null;
+    return activeTheme.toShadTheme(accentOverride: override);
+  }
+
   ThemeData get resolvedThemeData {
     final override = _settings.customAccentArgb != null
         ? Color(_settings.customAccentArgb!)
@@ -56,7 +64,7 @@ class AppViewModel extends ChangeNotifier {
     return activeTheme.toThemeData(accentOverride: override);
   }
 
-  String _currentVersion = '0.3.0';
+  String _currentVersion = '0.3.5';
   String get currentVersion => _currentVersion;
 
   UpdateStatus _updateStatus = UpdateStatus.idle;

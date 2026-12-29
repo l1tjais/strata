@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../theme/strata_themes.dart';
 
@@ -28,6 +29,7 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
 
@@ -35,13 +37,13 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
       (
         'WEEKLY REVIEW · 1/3',
         '14h 35m',
-        'Sample preview: real-life hours reclaimed once live Android tracking begins in v0.3.0.',
+        'Sample preview: real-life hours reclaimed once live Android tracking builds up.',
         palette.mind,
       ),
       (
         'CROSS-LIFE PATTERN · 2/3',
         '-38%',
-        'Sample preview: see how lower screen time correlates with fewer delivery orders in v0.5.0.',
+        'Sample preview: see how lower screen time correlates with fewer delivery orders.',
         palette.money,
       ),
       (
@@ -64,10 +66,10 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
                 children: List.generate(slides.length, (i) {
                   return Expanded(
                     child: Container(
-                      height: 4,
+                      height: 3,
                       margin: EdgeInsets.only(right: i == slides.length - 1 ? 0 : 6),
                       decoration: BoxDecoration(
-                        color: i <= _index ? slide.$4 : palette.border,
+                        color: i <= _index ? cs.foreground : cs.border,
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
@@ -77,12 +79,10 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Text(
-                    slide.$1,
-                    style: theme.textTheme.labelSmall?.copyWith(color: slide.$4),
-                  ),
+                  ShadBadge.outline(child: Text(slide.$1)),
                   const Spacer(),
-                  TextButton(
+                  ShadButton.ghost(
+                    size: ShadButtonSize.sm,
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Close'),
                   ),
@@ -90,7 +90,7 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
               ),
               const Spacer(),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
+                duration: const Duration(milliseconds: 220),
                 child: Column(
                   key: ValueKey(_index),
                   children: [
@@ -109,7 +109,7 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
                         slide.$3,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: palette.textSecondary,
+                          color: cs.mutedForeground,
                         ),
                       ),
                     ),
@@ -120,17 +120,15 @@ class _WeeklyStoryScreenState extends State<_WeeklyStoryScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: _index > 0
-                          ? () => setState(() => _index -= 1)
-                          : null,
+                    child: ShadButton.outline(
+                      enabled: _index > 0,
+                      onPressed: () => setState(() => _index -= 1),
                       child: const Text('Back'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: slide.$4),
+                    child: ShadButton(
                       onPressed: () {
                         if (_index < slides.length - 1) {
                           setState(() => _index += 1);

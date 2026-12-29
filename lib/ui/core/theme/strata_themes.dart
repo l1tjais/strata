@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../domain/models/app_settings.dart';
 
+/// Semantic chart & pillar accent tokens layered alongside `ShadColorScheme`.
 class StrataPalette extends ThemeExtension<StrataPalette> {
   const StrataPalette({
     required this.mind,
@@ -83,7 +85,8 @@ class StrataPalette extends ThemeExtension<StrataPalette> {
       money: money ?? this.money,
       moneySoft: moneySoft ?? this.moneySoft,
       relationships: relationships ?? this.relationships,
-      relationshipsSoft: relationshipsSoft ?? this.relationshipsSoft,
+      relationshipsSoft:
+          relationshipsSoft ?? this.relationshipsSoft,
       coral: coral ?? this.coral,
       cardAlt: cardAlt ?? this.cardAlt,
       border: border ?? this.border,
@@ -124,48 +127,57 @@ extension StrataPaletteX on BuildContext {
       strataThemes.first.toPalette();
 }
 
+/// Official `ui.shadcn.com` theme preset backed by [ShadColorScheme].
 class StrataThemePreset {
   const StrataThemePreset({
     required this.id,
+    required this.schemeName,
     required this.name,
     required this.description,
     required this.brightness,
-    required this.background,
-    required this.surface,
-    required this.cardAlt,
-    required this.border,
-    required this.textPrimary,
-    required this.textSecondary,
-    required this.mind,
-    required this.body,
-    required this.money,
-    required this.relationships,
-    required this.coral,
-    required this.defaultAccent,
   });
 
   final String id;
+  final String schemeName;
   final String name;
   final String description;
   final Brightness brightness;
-  final Color background;
-  final Color surface;
-  final Color cardAlt;
-  final Color border;
-  final Color textPrimary;
-  final Color textSecondary;
-  final Color mind;
-  final Color body;
-  final Color money;
-  final Color relationships;
-  final Color coral;
-  final Color defaultAccent;
 
   bool get isDark => brightness == Brightness.dark;
 
+  ShadColorScheme baseColorScheme({Color? accentOverride}) {
+    final base = ShadColorScheme.fromName(schemeName, brightness: brightness);
+    if (accentOverride == null) return base;
+    final onPrimary =
+        ThemeData.estimateBrightnessForColor(accentOverride) == Brightness.dark
+            ? Colors.white
+            : const Color(0xFF09090B);
+    return base.copyWith(
+      primary: accentOverride,
+      primaryForeground: onPrimary,
+      ring: accentOverride,
+    );
+  }
+
+  // Convenience getters matching the shadcn scheme for swatch previews.
+  Color get background => baseColorScheme().background;
+  Color get surface => baseColorScheme().card;
+  Color get border => baseColorScheme().border;
+  Color get textPrimary => baseColorScheme().foreground;
+  Color get textSecondary => baseColorScheme().mutedForeground;
+  Color get defaultAccent => baseColorScheme().primary;
+
+  // Classic shadcn/ui chart series hues (high clarity on both light & dark).
+  Color get mind => isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+  Color get body => isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
+  Color get money => isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+  Color get relationships =>
+      isDark ? const Color(0xFFFB7185) : const Color(0xFFE11D48);
+  Color get coral => isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+
   StrataPalette toPalette({Color? accentOverride}) {
-    final softAlpha = isDark ? 0.16 : 0.11;
-    final resolvedAccent = accentOverride ?? defaultAccent;
+    final cs = baseColorScheme(accentOverride: accentOverride);
+    final softAlpha = isDark ? 0.16 : 0.10;
     return StrataPalette(
       mind: mind,
       mindSoft: mind.withValues(alpha: softAlpha),
@@ -176,41 +188,45 @@ class StrataThemePreset {
       relationships: relationships,
       relationshipsSoft: relationships.withValues(alpha: softAlpha),
       coral: coral,
-      cardAlt: cardAlt,
-      border: border,
-      textPrimary: textPrimary,
-      textSecondary: textSecondary,
-      accent: resolvedAccent,
+      cardAlt: cs.muted,
+      border: cs.border,
+      textPrimary: cs.foreground,
+      textSecondary: cs.mutedForeground,
+      accent: cs.primary,
       shadowColor: isDark
-          ? Colors.black.withValues(alpha: 0.28)
-          : const Color(0xFF111827).withValues(alpha: 0.055),
+          ? Colors.black.withValues(alpha: 0.25)
+          : Colors.black.withValues(alpha: 0.04),
+    );
+  }
+
+  ShadThemeData toShadTheme({Color? accentOverride}) {
+    return ShadThemeData(
+      brightness: brightness,
+      colorScheme: baseColorScheme(accentOverride: accentOverride),
+      radius: BorderRadius.circular(10),
     );
   }
 
   ThemeData toThemeData({Color? accentOverride}) {
+    final cs = baseColorScheme(accentOverride: accentOverride);
     final palette = toPalette(accentOverride: accentOverride);
-    final accent = palette.accent;
-    final onAccent = ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-        ? Colors.white
-        : const Color(0xFF111318);
-
     final scheme = ColorScheme(
       brightness: brightness,
-      primary: accent,
-      onPrimary: onAccent,
-      primaryContainer: accent.withValues(alpha: isDark ? 0.2 : 0.12),
-      onPrimaryContainer: textPrimary,
-      secondary: body,
-      onSecondary: Colors.white,
-      secondaryContainer: cardAlt,
-      onSecondaryContainer: textPrimary,
-      error: coral,
-      onError: Colors.white,
-      surface: surface,
-      onSurface: textPrimary,
-      onSurfaceVariant: textSecondary,
-      outline: border,
-      outlineVariant: border.withValues(alpha: 0.7),
+      primary: cs.primary,
+      onPrimary: cs.primaryForeground,
+      primaryContainer: cs.muted,
+      onPrimaryContainer: cs.foreground,
+      secondary: cs.secondary,
+      onSecondary: cs.secondaryForeground,
+      secondaryContainer: cs.muted,
+      onSecondaryContainer: cs.foreground,
+      error: cs.destructive,
+      onError: cs.destructiveForeground,
+      surface: cs.card,
+      onSurface: cs.foreground,
+      onSurfaceVariant: cs.mutedForeground,
+      outline: cs.border,
+      outlineVariant: cs.border,
     );
 
     const tabular = [FontFeature.tabularFigures()];
@@ -219,199 +235,223 @@ class StrataThemePreset {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
-      canvasColor: background,
-      dividerColor: border,
+      scaffoldBackgroundColor: cs.background,
+      canvasColor: cs.background,
+      dividerColor: cs.border,
       splashFactory: InkSparkle.splashFactory,
       extensions: [palette],
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: textPrimary,
+        backgroundColor: cs.background,
+        foregroundColor: cs.foreground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: textPrimary,
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
+          color: cs.foreground,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.4,
         ),
       ),
       cardTheme: CardThemeData(
-        color: surface,
+        color: cs.card,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: border, width: 1),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: cs.border, width: 1),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: accent,
-          foregroundColor: onAccent,
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          backgroundColor: cs.primary,
+          foregroundColor: cs.primaryForeground,
+          elevation: 0,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(8),
           ),
           textStyle: const TextStyle(
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
             letterSpacing: -0.1,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
-          side: BorderSide(color: border),
-          minimumSize: const Size(0, 46),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          foregroundColor: cs.foreground,
+          side: BorderSide(color: cs.border),
+          minimumSize: const Size(0, 42),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(8),
           ),
           textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: accent,
+          foregroundColor: cs.foreground,
           textStyle: const TextStyle(
             fontSize: 13.5,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return Colors.white;
-          return textSecondary;
+          return isDark ? cs.background : Colors.white;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return accent;
-          return cardAlt;
+          if (states.contains(WidgetState.selected)) return cs.primary;
+          return cs.input;
         }),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return accent;
-          return border;
-        }),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: accent,
-        inactiveTrackColor: border,
-        thumbColor: accent,
-        overlayColor: accent.withValues(alpha: 0.14),
+        activeTrackColor: cs.primary,
+        inactiveTrackColor: cs.muted,
+        thumbColor: cs.primary,
+        overlayColor: cs.primary.withValues(alpha: 0.12),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: cardAlt,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        fillColor: cs.background,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: cs.input),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: cs.input),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: accent, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: cs.ring, width: 1.5),
         ),
-        hintStyle: TextStyle(color: textSecondary),
+        hintStyle: TextStyle(color: cs.mutedForeground),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: surface,
+        backgroundColor: cs.card,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          side: BorderSide(color: cs.border),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: surface,
+        backgroundColor: cs.card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: cs.border),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: cardAlt,
-        selectedColor: accent.withValues(alpha: isDark ? 0.24 : 0.14),
-        side: BorderSide(color: border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-        labelStyle: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
+        backgroundColor: cs.card,
+        selectedColor: cs.secondary,
+        side: BorderSide(color: cs.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        labelStyle: TextStyle(
+          color: cs.foreground,
+          fontWeight: FontWeight.w500,
+          fontSize: 12.5,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: cs.muted,
+          selectedBackgroundColor: cs.card,
+          selectedForegroundColor: cs.foreground,
+          foregroundColor: cs.mutedForeground,
+          side: BorderSide(color: cs.border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? cs.foreground : cs.foreground,
+        contentTextStyle: TextStyle(
+          color: cs.background,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       textTheme: TextTheme(
         displaySmall: TextStyle(
-          color: textPrimary,
-          fontSize: 30,
+          color: cs.foreground,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.9,
-          height: 1.12,
+          height: 1.15,
           fontFeatures: tabular,
         ),
         headlineMedium: TextStyle(
-          color: textPrimary,
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
+          color: cs.foreground,
+          fontSize: 23,
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.6,
-          height: 1.18,
+          height: 1.2,
           fontFeatures: tabular,
         ),
         headlineSmall: TextStyle(
-          color: textPrimary,
-          fontSize: 19,
-          fontWeight: FontWeight.w700,
+          color: cs.foreground,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.35,
-          height: 1.24,
+          height: 1.25,
           fontFeatures: tabular,
         ),
         titleMedium: TextStyle(
-          color: textPrimary,
-          fontSize: 15.5,
+          color: cs.foreground,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.15,
+          letterSpacing: -0.2,
           fontFeatures: tabular,
         ),
         titleSmall: TextStyle(
-          color: textPrimary,
+          color: cs.foreground,
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.1,
           fontFeatures: tabular,
         ),
         bodyLarge: TextStyle(
-          color: textPrimary,
-          fontSize: 15,
-          height: 1.42,
+          color: cs.foreground,
+          fontSize: 14.5,
+          height: 1.45,
           fontFeatures: tabular,
         ),
         bodyMedium: TextStyle(
-          color: textSecondary,
+          color: cs.mutedForeground,
           fontSize: 13.5,
-          height: 1.42,
+          height: 1.45,
           fontFeatures: tabular,
         ),
         bodySmall: TextStyle(
-          color: textSecondary,
+          color: cs.mutedForeground,
           fontSize: 12,
-          height: 1.32,
+          height: 1.35,
           fontFeatures: tabular,
         ),
         labelLarge: TextStyle(
-          color: textPrimary,
+          color: cs.foreground,
           fontSize: 13,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
         ),
         labelSmall: TextStyle(
-          color: textSecondary,
+          color: cs.mutedForeground,
           fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.65,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
         ),
       ),
     );
@@ -419,162 +459,102 @@ class StrataThemePreset {
 }
 
 const List<Color> kCustomAccentOptions = [
-  Color(0xFF2E5BFF), // Cobalt
-  Color(0xFF00B36B), // Emerald
-  Color(0xFFD9820B), // Amber
-  Color(0xFFE13662), // Rose
-  Color(0xFFF25749), // Coral
-  Color(0xFF0EA5E9), // Sky
+  Color(0xFF18181B), // Zinc
+  Color(0xFF2563EB), // Blue
+  Color(0xFF16A34A), // Green
+  Color(0xFFD97706), // Amber
+  Color(0xFFE11D48), // Rose
+  Color(0xFFEA580C), // Orange
   Color(0xFF0D9488), // Teal
-  Color(0xFF5B5CE6), // Indigo
-  Color(0xFF1C1917), // Ink
-  Color(0xFF7C3AED), // Iris
+  Color(0xFF7C3AED), // Violet
+  Color(0xFF0EA5E9), // Sky
+  Color(0xFF475569), // Slate
 ];
 
 const List<StrataThemePreset> strataThemes = [
   StrataThemePreset(
-    id: 'daylight_crisp',
-    name: 'Daylight Crisp',
-    description: 'Clean porcelain with vivid pillar rings.',
+    id: 'zinc_light',
+    schemeName: 'zinc',
+    name: 'Zinc Light',
+    description: 'Signature shadcn crisp monochrome.',
     brightness: Brightness.light,
-    background: Color(0xFFF3F4F8),
-    surface: Color(0xFFFFFFFF),
-    cardAlt: Color(0xFFF6F7FA),
-    border: Color(0xFFE6E8EF),
-    textPrimary: Color(0xFF111318),
-    textSecondary: Color(0xFF667085),
-    mind: Color(0xFF2E5BFF),
-    body: Color(0xFF00B36B),
-    money: Color(0xFFD9820B),
-    relationships: Color(0xFFE13662),
-    coral: Color(0xFFF25749),
-    defaultAccent: Color(0xFF2E5BFF),
   ),
   StrataThemePreset(
-    id: 'graphite_vivid',
-    name: 'Graphite Vivid',
-    description: 'Matte dark slate with sharp bright accents.',
+    id: 'zinc_dark',
+    schemeName: 'zinc',
+    name: 'Zinc Dark',
+    description: 'Signature shadcn dark studio.',
     brightness: Brightness.dark,
-    background: Color(0xFF0E1015),
-    surface: Color(0xFF181B22),
-    cardAlt: Color(0xFF212530),
-    border: Color(0xFF282D3B),
-    textPrimary: Color(0xFFF5F7FB),
-    textSecondary: Color(0xFF949EB2),
-    mind: Color(0xFF5E86FF),
-    body: Color(0xFF1FD189),
-    money: Color(0xFFF5A623),
-    relationships: Color(0xFFF45B84),
-    coral: Color(0xFFFF7061),
-    defaultAccent: Color(0xFF5E86FF),
   ),
   StrataThemePreset(
-    id: 'warm_alabaster',
-    name: 'Warm Alabaster',
-    description: 'Editorial stone white with deep ink contrast.',
+    id: 'slate_light',
+    schemeName: 'slate',
+    name: 'Slate Light',
+    description: 'Cool refined blue-gray neutral.',
     brightness: Brightness.light,
-    background: Color(0xFFF6F3EE),
-    surface: Color(0xFFFFFFFF),
-    cardAlt: Color(0xFFF1EDE6),
-    border: Color(0xFFE7E1D6),
-    textPrimary: Color(0xFF1C1917),
-    textSecondary: Color(0xFF6F665B),
-    mind: Color(0xFF2852DE),
-    body: Color(0xFF0D9F6E),
-    money: Color(0xFFC97A0A),
-    relationships: Color(0xFFD93B5E),
-    coral: Color(0xFFE05A47),
-    defaultAccent: Color(0xFF1C1917),
   ),
   StrataThemePreset(
-    id: 'midnight_ink',
-    name: 'Midnight Ink',
-    description: 'Deep navy surfaces with crisp sky highlights.',
+    id: 'slate_dark',
+    schemeName: 'slate',
+    name: 'Slate Dark',
+    description: 'Deep slate surfaces with crisp contrast.',
     brightness: Brightness.dark,
-    background: Color(0xFF0C1220),
-    surface: Color(0xFF151E31),
-    cardAlt: Color(0xFF1D2940),
-    border: Color(0xFF24324E),
-    textPrimary: Color(0xFFF2F6FF),
-    textSecondary: Color(0xFF8FA3C4),
-    mind: Color(0xFF60A5FA),
-    body: Color(0xFF34D399),
-    money: Color(0xFFFBBF24),
-    relationships: Color(0xFFF472B6),
-    coral: Color(0xFFFB7185),
-    defaultAccent: Color(0xFF60A5FA),
   ),
   StrataThemePreset(
-    id: 'pure_oled',
-    name: 'Pure OLED',
-    description: 'True black canvas tuned for 120Hz OLED.',
-    brightness: Brightness.dark,
-    background: Color(0xFF000000),
-    surface: Color(0xFF121419),
-    cardAlt: Color(0xFF1C1F27),
-    border: Color(0xFF242834),
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFF8E96A8),
-    mind: Color(0xFF4C82FF),
-    body: Color(0xFF1BD988),
-    money: Color(0xFFFFB020),
-    relationships: Color(0xFFFF5484),
-    coral: Color(0xFFFF6B5E),
-    defaultAccent: Color(0xFF4C82FF),
-  ),
-  StrataThemePreset(
-    id: 'nordic_mist',
-    name: 'Nordic Mist',
-    description: 'Cool airy blue-gray with clean sea accents.',
+    id: 'stone_light',
+    schemeName: 'stone',
+    name: 'Stone Light',
+    description: 'Warm neutral paper aesthetic.',
     brightness: Brightness.light,
-    background: Color(0xFFEEF2F7),
-    surface: Color(0xFFFFFFFF),
-    cardAlt: Color(0xFFE6ECF4),
-    border: Color(0xFFD9E1EC),
-    textPrimary: Color(0xFF132030),
-    textSecondary: Color(0xFF596B80),
-    mind: Color(0xFF2563EB),
-    body: Color(0xFF0D9488),
-    money: Color(0xFFD97706),
-    relationships: Color(0xFFDB2777),
-    coral: Color(0xFFE85A4F),
-    defaultAccent: Color(0xFF2563EB),
   ),
   StrataThemePreset(
-    id: 'botanical_studio',
-    name: 'Botanical Studio',
-    description: 'Fresh pale sage with crisp emerald energy.',
-    brightness: Brightness.light,
-    background: Color(0xFFF2F6F3),
-    surface: Color(0xFFFFFFFF),
-    cardAlt: Color(0xFFE9F0EB),
-    border: Color(0xFFD7E2DA),
-    textPrimary: Color(0xFF142119),
-    textSecondary: Color(0xFF566B5E),
-    mind: Color(0xFF2563EB),
-    body: Color(0xFF10A35A),
-    money: Color(0xFFCA8A04),
-    relationships: Color(0xFFE14467),
-    coral: Color(0xFFEC5B44),
-    defaultAccent: Color(0xFF10A35A),
-  ),
-  StrataThemePreset(
-    id: 'espresso_matte',
-    name: 'Espresso Matte',
-    description: 'Warm matte dark with honey & sage accents.',
+    id: 'stone_dark',
+    schemeName: 'stone',
+    name: 'Stone Dark',
+    description: 'Warm charcoal with soft edges.',
     brightness: Brightness.dark,
-    background: Color(0xFF151210),
-    surface: Color(0xFF201B18),
-    cardAlt: Color(0xFF2A2420),
-    border: Color(0xFF362E29),
-    textPrimary: Color(0xFFF7F2EC),
-    textSecondary: Color(0xFFA89C92),
-    mind: Color(0xFF6B98FF),
-    body: Color(0xFF34D399),
-    money: Color(0xFFF5B041),
-    relationships: Color(0xFFF46D8A),
-    coral: Color(0xFFF77861),
-    defaultAccent: Color(0xFFF5B041),
+  ),
+  StrataThemePreset(
+    id: 'blue_light',
+    schemeName: 'blue',
+    name: 'Blue Light',
+    description: 'Clean white with sharp cobalt actions.',
+    brightness: Brightness.light,
+  ),
+  StrataThemePreset(
+    id: 'blue_dark',
+    schemeName: 'blue',
+    name: 'Blue Dark',
+    description: 'Midnight neutral with vivid blue.',
+    brightness: Brightness.dark,
+  ),
+  StrataThemePreset(
+    id: 'green_light',
+    schemeName: 'green',
+    name: 'Green Light',
+    description: 'Crisp canvas with emerald primary.',
+    brightness: Brightness.light,
+  ),
+  StrataThemePreset(
+    id: 'green_dark',
+    schemeName: 'green',
+    name: 'Green Dark',
+    description: 'Deep dark with bright emerald accent.',
+    brightness: Brightness.dark,
+  ),
+  StrataThemePreset(
+    id: 'rose_light',
+    schemeName: 'rose',
+    name: 'Rose Light',
+    description: 'Minimal light with warm rose accent.',
+    brightness: Brightness.light,
+  ),
+  StrataThemePreset(
+    id: 'rose_dark',
+    schemeName: 'rose',
+    name: 'Rose Dark',
+    description: 'Sleek dark with vivid rose primary.',
+    brightness: Brightness.dark,
   ),
 ];
 

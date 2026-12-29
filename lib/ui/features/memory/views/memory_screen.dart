@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
@@ -11,25 +12,24 @@ class MemoryScreen extends StatelessWidget {
 
   Future<void> _addNoteDialog(BuildContext context) async {
     final textController = TextEditingController();
-    var dimension = 'Personal Rule';
+    const dimension = 'Personal Rule';
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Add memory'),
-        content: TextField(
+        content: ShadInput(
           controller: textController,
           autofocus: true,
           maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'Something Strata should remember about you...',
-          ),
+          placeholder:
+              const Text('Something Strata should remember about you...'),
         ),
         actions: [
-          TextButton(
+          ShadButton.ghost(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          ShadButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Save'),
           ),
@@ -48,6 +48,7 @@ class MemoryScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
+        final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
         final palette = context.strataPalette;
         final memories = viewModel.memories;
@@ -56,15 +57,17 @@ class MemoryScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('What Strata Knows'),
             actions: [
-              IconButton(
-                tooltip: 'Add note',
-                onPressed: () => _addNoteDialog(context),
-                icon: const Icon(Icons.add_rounded),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ShadIconButton.ghost(
+                  onPressed: () => _addNoteDialog(context),
+                  icon: const Icon(LucideIcons.plus, size: 18),
+                ),
               ),
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               Text(
                 '100% on-device. Inspect, confirm, or remove anything Strata has learned about you.',
@@ -94,46 +97,41 @@ class MemoryScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Text(
-                              memories[i].confidence,
-                              style: theme.textTheme.bodySmall,
+                            ShadBadge.outline(
+                              child: Text(memories[i].confidence),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(memories[i].text, style: theme.textTheme.bodyMedium?.copyWith(
-                          color: palette.textPrimary,
-                        )),
+                        const SizedBox(height: 8),
+                        Text(
+                          memories[i].text,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.foreground,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: palette.bodySoft,
-                                foregroundColor: palette.body,
-                                minimumSize: const Size(0, 34),
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                textStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              onPressed: () =>
-                                  viewModel.confirmMemory(memories[i].id),
-                              child: Text(
-                                memories[i].isConfirmed ? 'Confirmed' : 'Confirm',
-                              ),
-                            ),
+                            memories[i].isConfirmed
+                                ? ShadButton.secondary(
+                                    size: ShadButtonSize.sm,
+                                    leading: const Icon(
+                                      LucideIcons.check,
+                                      size: 13,
+                                    ),
+                                    onPressed: () =>
+                                        viewModel.confirmMemory(memories[i].id),
+                                    child: const Text('Confirmed'),
+                                  )
+                                : ShadButton(
+                                    size: ShadButtonSize.sm,
+                                    onPressed: () =>
+                                        viewModel.confirmMemory(memories[i].id),
+                                    child: const Text('Confirm'),
+                                  ),
                             const SizedBox(width: 8),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 34),
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                textStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                            ShadButton.outline(
+                              size: ShadButtonSize.sm,
                               onPressed: () =>
                                   viewModel.deleteMemory(memories[i].id),
                               child: const Text('Remove'),
@@ -143,7 +141,7 @@ class MemoryScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (i < memories.length - 1) const SizedBox(height: 11),
+                  if (i < memories.length - 1) const SizedBox(height: 10),
                 ],
             ],
           ),

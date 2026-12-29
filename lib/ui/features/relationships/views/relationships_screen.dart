@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
@@ -43,7 +44,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
     _PersonPreview(
       name: 'Alex',
       initial: 'A',
-      color: const Color(0xFF2E5BFF),
+      color: const Color(0xFF2563EB),
       circle: 'Close Friends',
       daysAgo: 6,
       warmth: 0.76,
@@ -53,7 +54,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
     _PersonPreview(
       name: 'Mom',
       initial: 'M',
-      color: const Color(0xFFE13662),
+      color: const Color(0xFFE11D48),
       circle: 'Family',
       daysAgo: 2,
       warmth: 0.94,
@@ -63,7 +64,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
     _PersonPreview(
       name: 'Vlad',
       initial: 'V',
-      color: const Color(0xFFD9820B),
+      color: const Color(0xFFD97706),
       circle: 'Close Friends',
       daysAgo: 18,
       warmth: 0.42,
@@ -73,7 +74,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
     _PersonPreview(
       name: 'Elena',
       initial: 'E',
-      color: const Color(0xFF00B36B),
+      color: const Color(0xFF16A34A),
       circle: 'Partner',
       daysAgo: 1,
       warmth: 0.98,
@@ -94,6 +95,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
     final filtered = _circle == 'All'
@@ -103,15 +105,23 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 34),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 34),
           children: [
-            Text(
-              'RELATIONSHIPS · PREVIEW (V0.6)',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: palette.relationships,
-              ),
+            Row(
+              children: [
+                Text(
+                  'RELATIONSHIPS',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: palette.relationships,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const ShadBadge.outline(
+                  child: Text('Preview · v0.6'),
+                ),
+              ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text('Your People', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 14),
             SingleChildScrollView(
@@ -125,12 +135,18 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                     'Partner',
                   ])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(c),
-                        selected: _circle == c,
-                        onSelected: (_) => setState(() => _circle = c),
-                      ),
+                      padding: const EdgeInsets.only(right: 6),
+                      child: _circle == c
+                          ? ShadButton(
+                              size: ShadButtonSize.sm,
+                              onPressed: () => setState(() => _circle = c),
+                              child: Text(c),
+                            )
+                          : ShadButton.outline(
+                              size: ShadButtonSize.sm,
+                              onPressed: () => setState(() => _circle = c),
+                              child: Text(c),
+                            ),
                     ),
                 ],
               ),
@@ -148,7 +164,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                           color: filtered[i].warmth < 0.55
                               ? palette.money
                               : palette.relationships,
-                          trackColor: palette.cardAlt,
+                          trackColor: cs.muted,
                           size: 52,
                           strokeWidth: 4,
                           center: Container(
@@ -181,9 +197,8 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                                     style: theme.textTheme.titleMedium,
                                   ),
                                   const Spacer(),
-                                  Text(
-                                    '${filtered[i].daysAgo}d ago',
-                                    style: theme.textTheme.bodySmall,
+                                  ShadBadge.secondary(
+                                    child: Text('${filtered[i].daysAgo}d ago'),
                                   ),
                                 ],
                               ),
@@ -191,7 +206,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                               Text(
                                 filtered[i].askNext,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: palette.textPrimary,
+                                  color: cs.foreground,
                                 ),
                               ),
                               Text(
@@ -207,44 +222,22 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: palette.bodySoft,
-                              foregroundColor: palette.body,
-                              minimumSize: const Size(0, 34),
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                              textStyle: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            onPressed: () => _logHangout(filtered[i], 'Energized'),
+                          child: ShadButton.secondary(
+                            size: ShadButtonSize.sm,
+                            onPressed: () =>
+                                _logHangout(filtered[i], 'Energized'),
                             child: const Text('Met · Energized'),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 34),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            textStyle: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        ShadButton.outline(
+                          size: ShadButtonSize.sm,
                           onPressed: () => _logHangout(filtered[i], 'Neutral'),
                           child: const Text('Neutral'),
                         ),
                         const SizedBox(width: 8),
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 34),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            textStyle: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        ShadButton.outline(
+                          size: ShadButtonSize.sm,
                           onPressed: () => _logHangout(filtered[i], 'Drained'),
                           child: const Text('Drained'),
                         ),
@@ -253,7 +246,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
                   ],
                 ),
               ),
-              if (i < filtered.length - 1) const SizedBox(height: 11),
+              if (i < filtered.length - 1) const SizedBox(height: 10),
             ],
           ],
         ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_ring_gauge.dart';
@@ -15,7 +16,7 @@ Future<void> showFocusSessionSheet(
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: false,
-    transitionDuration: const Duration(milliseconds: 240),
+    transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (context, _, _) => _FocusSessionScreen(
       viewModel: viewModel,
       initialMinutes: initialMinutes,
@@ -115,6 +116,7 @@ class _FocusSessionScreenState extends State<_FocusSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
     final totalSeconds = _selectedMinutes * 60;
@@ -129,35 +131,29 @@ class _FocusSessionScreenState extends State<_FocusSessionScreen> {
             children: [
               Row(
                 children: [
-                  Text(
-                    'FOCUS SESSION',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: palette.mind,
-                    ),
-                  ),
+                  const ShadBadge.secondary(child: Text('Focus session')),
                   const Spacer(),
-                  TextButton(
+                  ShadButton.ghost(
+                    size: ShadButtonSize.sm,
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Close'),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              TextField(
+              const SizedBox(height: 12),
+              ShadInput(
                 controller: _labelController,
                 enabled: !_running && !_completed,
                 textAlign: TextAlign.center,
-                decoration: const InputDecoration(
-                  hintText: 'What are you focusing on?',
-                ),
+                placeholder: const Text('What are you focusing on?'),
               ),
               const Spacer(),
               StrataRingGauge(
                 progress: _completed ? 1.0 : progress,
-                color: _completed ? palette.body : palette.mind,
-                trackColor: _completed ? palette.bodySoft : palette.mindSoft,
-                size: 210,
-                strokeWidth: 12,
+                color: _completed ? palette.body : cs.primary,
+                trackColor: cs.muted,
+                size: 204,
+                strokeWidth: 10,
                 center: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -165,7 +161,7 @@ class _FocusSessionScreenState extends State<_FocusSessionScreen> {
                       _completed ? 'Done' : _formatClock(_secondsRemaining),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontSize: 40,
-                        color: _completed ? palette.body : palette.textPrimary,
+                        color: _completed ? palette.body : cs.foreground,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -184,42 +180,41 @@ class _FocusSessionScreenState extends State<_FocusSessionScreen> {
                   spacing: 8,
                   children: [
                     for (final mins in const [15, 25, 45, 60])
-                      ChoiceChip(
-                        label: Text('${mins}m'),
-                        selected: _selectedMinutes == mins,
-                        onSelected: (_) => _setDuration(mins),
-                      ),
+                      _selectedMinutes == mins
+                          ? ShadButton(
+                              size: ShadButtonSize.sm,
+                              onPressed: () => _setDuration(mins),
+                              child: Text('${mins}m'),
+                            )
+                          : ShadButton.outline(
+                              size: ShadButtonSize.sm,
+                              onPressed: () => _setDuration(mins),
+                              child: Text('${mins}m'),
+                            ),
                   ],
                 ),
               const Spacer(),
               if (_completed)
-                SizedBox(
+                ShadButton(
                   width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: palette.body),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Back to Mind'),
-                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Back to Mind'),
                 )
               else
                 Column(
                   children: [
-                    SizedBox(
+                    ShadButton(
                       width: double.infinity,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: palette.mind,
-                        ),
-                        onPressed: _toggleTimer,
-                        child: Text(_running ? 'Pause' : 'Start Focus'),
-                      ),
+                      onPressed: _toggleTimer,
+                      child: Text(_running ? 'Pause' : 'Start Focus'),
                     ),
                     if (_running || elapsedSeconds >= 60) ...[
                       const SizedBox(height: 8),
-                      TextButton(
+                      ShadButton.ghost(
                         onPressed: () => _finishSession(
-                          loggedMinutes:
-                              (elapsedSeconds / 60).ceil().clamp(1, _selectedMinutes),
+                          loggedMinutes: (elapsedSeconds / 60)
+                              .ceil()
+                              .clamp(1, _selectedMinutes),
                         ),
                         child: const Text('Finish & save elapsed time'),
                       ),

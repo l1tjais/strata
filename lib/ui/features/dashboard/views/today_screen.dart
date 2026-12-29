@@ -1,12 +1,11 @@
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../../domain/models/strata_module.dart';
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/distraction_pause_dialog.dart';
 import '../../../core/widgets/strata_card.dart';
-import '../../../core/widgets/strata_duotone_badge.dart';
 import '../../../core/widgets/strata_horizon_logo.dart';
 import '../../../core/widgets/strata_motion.dart';
 import '../../../core/widgets/strata_ring_gauge.dart';
@@ -49,17 +48,15 @@ class TodayScreen extends StatelessWidget {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              ShadInput(
                 controller: controller,
                 autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'What matters most today?',
-                ),
+                placeholder: const Text('What matters most today?'),
               ),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
+                runSpacing: 6,
                 children: [
                   for (final item in const [
                     ('mind', 'Mind'),
@@ -77,11 +74,11 @@ class TodayScreen extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(
+            ShadButton.ghost(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text('Cancel'),
             ),
-            FilledButton(
+            ShadButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Add'),
             ),
@@ -101,6 +98,7 @@ class TodayScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
+        final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
         final palette = context.strataPalette;
         final settings = viewModel.settings;
@@ -124,28 +122,21 @@ class TodayScreen extends StatelessWidget {
         final ringLabel = st.hasPermission
             ? _formatMinutes(st.todayPhoneMinutes)
             : '${viewModel.todayFocusMinutes}m';
-        final ringSublabel = st.hasPermission ? 'phone today' : 'focus today';
+        final ringSublabel = st.hasPermission ? 'phone' : 'focus';
         final flowPct = (viewModel.overallHabitFlow * 100).round();
 
-        final energies = [
-          ('High', palette.body),
-          ('Steady', palette.mind),
-          ('Low', palette.money),
-          ('Stressed', palette.relationships),
-        ];
-
+        final energies = ['High', 'Steady', 'Low', 'Stressed'];
         final isNight = isNightTime(DateTime.now());
 
         return Scaffold(
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 34),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 34),
               children: [
-                // Editorial Header with living Sunrise/Sunset Logo
+                // Header with living Sunrise/Sunset Logo & shadcn icon buttons
                 StrataStaggeredReveal(
                   index: 0,
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       GestureDetector(
                         onTap: () {
@@ -170,7 +161,6 @@ class TodayScreen extends StatelessWidget {
                               dateLabel.toUpperCase(),
                               style: theme.textTheme.labelSmall,
                             ),
-                            const SizedBox(height: 2),
                             Text(
                               _greeting(),
                               maxLines: 1,
@@ -182,23 +172,17 @@ class TodayScreen extends StatelessWidget {
                       ),
                       if (settings.enabledModules
                           .contains(StrataModule.relationships))
-                        IconButton(
-                          tooltip: 'Relationships',
+                        ShadIconButton.ghost(
+                          icon: const Icon(LucideIcons.users, size: 18),
                           onPressed: () => context.go('/relationships'),
-                          icon: Icon(
-                            Icons.people_outline_rounded,
-                            color: palette.relationships,
-                          ),
                         ),
-                      IconButton(
-                        tooltip: 'What Strata Knows',
+                      ShadIconButton.ghost(
+                        icon: const Icon(LucideIcons.lightbulb, size: 18),
                         onPressed: () => context.push('/memory'),
-                        icon: const Icon(Icons.lightbulb_outline_rounded),
                       ),
-                      IconButton(
-                        tooltip: 'Settings',
+                      ShadIconButton.ghost(
+                        icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
                         onPressed: () => context.push('/settings'),
-                        icon: const Icon(Icons.tune_rounded),
                       ),
                     ],
                   ),
@@ -208,18 +192,14 @@ class TodayScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   StrataCard(
                     onTap: () => showUpdateSheet(context, viewModel),
-                    leftAccentColor: palette.accent,
+                    leftAccentColor: cs.primary,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 13,
+                      horizontal: 14,
+                      vertical: 12,
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.system_update_rounded,
-                          color: palette.accent,
-                          size: 20,
-                        ),
+                        Icon(LucideIcons.download, size: 18, color: cs.foreground),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -230,23 +210,24 @@ class TodayScreen extends StatelessWidget {
                                 style: theme.textTheme.titleSmall,
                               ),
                               Text(
-                                'Tap to read what\'s new and install.',
+                                'Tap to view notes and install in 1 tap.',
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
                           ),
                         ),
                         Icon(
-                          Icons.chevron_right_rounded,
-                          color: palette.textSecondary,
+                          LucideIcons.chevronRight,
+                          size: 16,
+                          color: cs.mutedForeground,
                         ),
                       ],
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
-                // Hero Screen-Time & Focus Ring Card
+                // Hero Card
                 StrataStaggeredReveal(
                   index: 1,
                   child: StrataCard(
@@ -255,10 +236,10 @@ class TodayScreen extends StatelessWidget {
                       children: [
                         StrataRingGauge(
                           progress: ringProgress,
-                          color: palette.mind,
-                          trackColor: palette.mindSoft,
-                          size: 92,
-                          strokeWidth: 9,
+                          color: cs.primary,
+                          trackColor: cs.muted,
+                          size: 86,
+                          strokeWidth: 7.5,
                           label: ringLabel,
                           sublabel: ringSublabel,
                         ),
@@ -267,29 +248,10 @@ class TodayScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: BoxDecoration(
-                                      color: palette.body,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      '$flowPct% habit flow · Grace day ready',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              ShadBadge.secondary(
+                                child: Text('$flowPct% flow · Grace day'),
                               ),
-                              const SizedBox(height: 5),
+                              const SizedBox(height: 8),
                               Text(
                                 'Goal: ${settings.formattedScreenTimeGoal}',
                                 style: theme.textTheme.titleSmall,
@@ -298,46 +260,26 @@ class TodayScreen extends StatelessWidget {
                               Text(
                                 st.hasPermission
                                     ? 'Short-form: ${_formatMinutes(st.shortFormMinutes)} · PC/TV: ${_formatMinutes(viewModel.todayPcTvMinutes)}'
-                                    : 'Connect Usage Access inside Mind for live tracking.',
+                                    : 'Connect Usage Access in Mind for live tracking.',
                                 style: theme.textTheme.bodySmall,
                               ),
-                              const SizedBox(height: 11),
-                              Row(
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
                                 children: [
-                                  FilledButton(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: palette.mind,
-                                      minimumSize: const Size(0, 34),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      textStyle: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                                  ShadButton(
+                                    size: ShadButtonSize.sm,
                                     onPressed: () => showDistractionPauseDialog(
                                       context,
                                       viewModel,
                                     ),
-                                    child: const Text('Test 5s Pause'),
+                                    child: const Text('5s Pause'),
                                   ),
-                                  const SizedBox(width: 8),
                                   if (settings.enabledModules
                                       .contains(StrataModule.mind))
-                                    OutlinedButton(
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize: const Size(0, 34),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        textStyle: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
+                                    ShadButton.outline(
+                                      size: ShadButtonSize.sm,
                                       onPressed: () => context.go('/mind'),
                                       child: const Text('Mind'),
                                     ),
@@ -351,45 +293,42 @@ class TodayScreen extends StatelessWidget {
                   ),
                 ),
 
-                // 2x2 Pillar Snapshot Grid
+                // Classic shadcn 2x2 KPI Stat Cards
                 if (enabledModules.isNotEmpty) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   StrataStaggeredReveal(
                     index: 2,
                     child: GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 11,
-                      crossAxisSpacing: 11,
-                      childAspectRatio: 1.32,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.48,
                       children: [
                         for (final module in enabledModules)
-                          _PillarSnapshotTile(
+                          _ShadKpiTile(
                             module: module,
-                            primaryValue:
-                                _pillarMetric(module, settings.currencyCode),
-                            secondaryLabel:
-                                _pillarSub(module, doneCount, priorities.length),
+                            value: _pillarMetric(module, settings.currencyCode),
+                            subtitle: _pillarSub(module),
+                            accentColor: palette.colorForPillar(module.id),
                             onTap: () => context.go(module.routePath),
                           ),
                       ],
                     ),
                   ),
                 ] else ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   StrataCard(
                     onTap: () => context.push('/settings'),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'All pillars are hidden',
-                          style: theme.textTheme.titleMedium,
-                        ),
+                        Text('All pillars are hidden',
+                            style: theme.textTheme.titleMedium),
                         const SizedBox(height: 4),
                         Text(
-                          'Tap to turn on Mind, Body, Money, or Relationships in Settings.',
+                          'Tap to enable Mind, Body, Money, or Relationships in Settings.',
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
@@ -397,8 +336,8 @@ class TodayScreen extends StatelessWidget {
                   ),
                 ],
 
-                // Current Energy Strip
-                const SizedBox(height: 14),
+                // Current Energy
+                const SizedBox(height: 12),
                 StrataStaggeredReveal(
                   index: 3,
                   child: StrataCard(
@@ -416,23 +355,48 @@ class TodayScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            for (var i = 0; i < energies.length; i++) ...[
-                              Expanded(
-                                child: _EnergyPill(
-                                  label: energies[i].$1,
-                                  dotColor: energies[i].$2,
-                                  selected:
-                                      viewModel.currentEnergy == energies[i].$1,
-                                  onTap: () =>
-                                      viewModel.setEnergy(energies[i].$1),
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: cs.muted,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              for (final label in energies)
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => viewModel.setEnergy(label),
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 160),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 7,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: viewModel.currentEnergy == label
+                                            ? cs.card
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        label,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight:
+                                              viewModel.currentEnergy == label
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w500,
+                                          color: viewModel.currentEnergy == label
+                                              ? cs.foreground
+                                              : cs.mutedForeground,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              if (i < energies.length - 1)
-                                const SizedBox(width: 6),
                             ],
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -440,7 +404,7 @@ class TodayScreen extends StatelessWidget {
                 ),
 
                 // Today's Priorities
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 StrataStaggeredReveal(
                   index: 4,
                   child: StrataCard(
@@ -453,61 +417,75 @@ class TodayScreen extends StatelessWidget {
                             Text('Today\'s priorities',
                                 style: theme.textTheme.titleSmall),
                             const Spacer(),
-                            Text(
-                              '$doneCount of ${priorities.length}',
-                              style: theme.textTheme.bodySmall,
+                            ShadBadge.secondary(
+                              child: Text('$doneCount/${priorities.length}'),
                             ),
                             const SizedBox(width: 6),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(999),
-                              onTap: () => _addPriorityDialog(context),
-                              child: Padding(
-                                padding: const EdgeInsets.all(4),
-                                child: Icon(
-                                  Icons.add_circle_outline_rounded,
-                                  size: 20,
-                                  color: palette.accent,
-                                ),
-                              ),
+                            ShadIconButton.ghost(
+                              icon: const Icon(LucideIcons.plus, size: 17),
+                              onPressed: () => _addPriorityDialog(context),
                             ),
                           ],
                         ),
                         const SizedBox(height: 10),
                         for (var i = 0; i < priorities.length; i++) ...[
-                          _PriorityRow(
-                            timeLabel: priorities[i].timeLabel,
-                            title: priorities[i].title,
-                            pillarColor:
-                                palette.colorForPillar(priorities[i].pillarId),
-                            isDone: priorities[i].isDone,
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
                             onTap: () =>
                                 viewModel.togglePriority(priorities[i].id),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 42,
+                                    child: Text(
+                                      priorities[i].timeLabel,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      priorities[i].title,
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: priorities[i].isDone
+                                            ? cs.mutedForeground
+                                            : cs.foreground,
+                                        fontWeight: FontWeight.w500,
+                                        decoration: priorities[i].isDone
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                  StrataSpringCheck(
+                                    isDone: priorities[i].isDone,
+                                    activeColor: cs.primary,
+                                    borderColor: cs.border,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          if (i < priorities.length - 1)
-                            const SizedBox(height: 10),
+                          if (i < priorities.length - 1) const Divider(height: 8),
                         ],
                       ],
                     ),
                   ),
                 ),
 
-                // Question of the Day
-                const SizedBox(height: 14),
+                // Daily Check-in
+                const SizedBox(height: 12),
                 StrataStaggeredReveal(
                   index: 5,
                   child: StrataCard(
-                    leftAccentColor: palette.mind,
-                    padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'DAILY CHECK-IN',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: palette.mind,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
+                        Text('DAILY CHECK-IN', style: theme.textTheme.labelSmall),
+                        const SizedBox(height: 6),
                         Text(
                           'What usually triggers Shorts during lunch?',
                           style: theme.textTheme.titleSmall,
@@ -522,14 +500,19 @@ class TodayScreen extends StatelessWidget {
                               'Quick break',
                               'Auto habit',
                             ])
-                              ChoiceChip(
-                                label: Text(option,
-                                    style: const TextStyle(fontSize: 12)),
-                                selected:
-                                    viewModel.qotdAnsweredOption == option,
-                                onSelected: (_) =>
-                                    viewModel.answerQuestionOfTheDay(option),
-                              ),
+                              viewModel.qotdAnsweredOption == option
+                                  ? ShadButton(
+                                      size: ShadButtonSize.sm,
+                                      onPressed: () => viewModel
+                                          .answerQuestionOfTheDay(option),
+                                      child: Text(option),
+                                    )
+                                  : ShadButton.outline(
+                                      size: ShadButtonSize.sm,
+                                      onPressed: () => viewModel
+                                          .answerQuestionOfTheDay(option),
+                                      child: Text(option),
+                                    ),
                           ],
                         ),
                         if (viewModel.qotdAnsweredOption != null) ...[
@@ -538,7 +521,7 @@ class TodayScreen extends StatelessWidget {
                             'Saved to What Strata Knows.',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: palette.body,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -548,7 +531,7 @@ class TodayScreen extends StatelessWidget {
                 ),
 
                 if (viewModel.recentCaptures.isNotEmpty) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   StrataCard(
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -566,14 +549,15 @@ class TodayScreen extends StatelessWidget {
                                   child: Text(
                                     entry.title,
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color: palette.textPrimary,
-                                      fontWeight: FontWeight.w600,
+                                      color: cs.foreground,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  entry.pillar.split('·').first.trim(),
-                                  style: theme.textTheme.bodySmall,
+                                ShadBadge.outline(
+                                  child: Text(
+                                    entry.pillar.split('·').first.trim(),
+                                  ),
                                 ),
                               ],
                             ),
@@ -583,8 +567,8 @@ class TodayScreen extends StatelessWidget {
                   ),
                 ],
 
-                // Weekly Life Story Bar
-                const SizedBox(height: 14),
+                // Weekly Life Story
+                const SizedBox(height: 12),
                 StrataCard(
                   onTap: () => showWeeklyStoryDialog(context),
                   padding: const EdgeInsets.symmetric(
@@ -601,7 +585,6 @@ class TodayScreen extends StatelessWidget {
                               'Weekly Life Story',
                               style: theme.textTheme.titleSmall,
                             ),
-                            const SizedBox(height: 2),
                             Text(
                               'Preview your swipeable weekly recap',
                               style: theme.textTheme.bodySmall,
@@ -609,11 +592,10 @@ class TodayScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Text(
-                        'Open →',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: palette.mind,
-                        ),
+                      Icon(
+                        LucideIcons.arrowRight,
+                        size: 16,
+                        color: cs.mutedForeground,
                       ),
                     ],
                   ),
@@ -636,7 +618,7 @@ class TodayScreen extends StatelessWidget {
     };
   }
 
-  String _pillarSub(StrataModule module, int doneCount, int totalCount) {
+  String _pillarSub(StrataModule module) {
     return switch (module) {
       StrataModule.mind =>
         '${(viewModel.overallHabitFlow * 100).round()}% flow · Live',
@@ -647,189 +629,63 @@ class TodayScreen extends StatelessWidget {
   }
 }
 
-class _PillarSnapshotTile extends StatelessWidget {
-  const _PillarSnapshotTile({
+class _ShadKpiTile extends StatelessWidget {
+  const _ShadKpiTile({
     required this.module,
-    required this.primaryValue,
-    required this.secondaryLabel,
+    required this.value,
+    required this.subtitle,
+    required this.accentColor,
     required this.onTap,
   });
 
   final StrataModule module;
-  final String primaryValue;
-  final String secondaryLabel;
+  final String value;
+  final String subtitle;
+  final Color accentColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
-    final palette = context.strataPalette;
-    final color = palette.colorForPillar(module.id);
 
     return StrataCard(
       onTap: onTap,
-      topAccentColor: color,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              StrataDuotoneBadge(
-                icon: module.icon,
-                color: color,
-                backgroundColor: palette.softForPillar(module.id),
-                size: 32,
-                iconSize: 17,
-              ),
-              const Spacer(),
               Text(
-                module.shortLabel,
+                module.title,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
+                  color: cs.foreground,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
+              const Spacer(),
+              Icon(module.icon, size: 15, color: accentColor),
             ],
           ),
           const Spacer(),
           Text(
-            primaryValue,
+            value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
+            style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 16.5,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 1),
           Text(
-            secondaryLabel,
+            subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EnergyPill extends StatelessWidget {
-  const _EnergyPill({
-    required this.label,
-    required this.dotColor,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color dotColor;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.strataPalette;
-    return InkWell(
-      borderRadius: BorderRadius.circular(11),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-        decoration: BoxDecoration(
-          color: selected ? palette.cardAlt : Colors.transparent,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(
-            color: selected ? dotColor : palette.border,
-            width: selected ? 1.4 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: palette.textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PriorityRow extends StatelessWidget {
-  const _PriorityRow({
-    required this.timeLabel,
-    required this.title,
-    required this.pillarColor,
-    required this.isDone,
-    required this.onTap,
-  });
-
-  final String timeLabel;
-  final String title;
-  final Color pillarColor;
-  final bool isDone;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final palette = context.strataPalette;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 42,
-              child: Text(timeLabel, style: theme.textTheme.bodySmall),
-            ),
-            Container(
-              width: 3,
-              height: 22,
-              decoration: BoxDecoration(
-                color: pillarColor.withValues(alpha: isDone ? 0.35 : 0.9),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                title,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isDone ? palette.textSecondary : palette.textPrimary,
-                  fontWeight: FontWeight.w500,
-                  decoration: isDone ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-            StrataSpringCheck(
-              isDone: isDone,
-              activeColor: palette.body,
-              borderColor: palette.border,
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 enum StrataModule {
   mind(
@@ -7,8 +8,8 @@ enum StrataModule {
     shortLabel: 'Mind',
     subtitle: 'Screen-time, focus, habits, plans & journal',
     routePath: '/mind',
-    icon: Icons.schedule_rounded,
-    selectedIcon: Icons.schedule_rounded,
+    icon: LucideIcons.clock,
+    selectedIcon: LucideIcons.clock,
   ),
   body(
     id: 'body',
@@ -16,8 +17,8 @@ enum StrataModule {
     shortLabel: 'Body',
     subtitle: 'Weight trend, Adaptive TDEE, meals & workouts',
     routePath: '/body',
-    icon: Icons.show_chart_rounded,
-    selectedIcon: Icons.show_chart_rounded,
+    icon: LucideIcons.activity,
+    selectedIcon: LucideIcons.activity,
   ),
   money(
     id: 'money',
@@ -25,8 +26,8 @@ enum StrataModule {
     shortLabel: 'Money',
     subtitle: 'Revolut, BT Pay, Cash, rules & cash-flow',
     routePath: '/money',
-    icon: Icons.account_balance_wallet_outlined,
-    selectedIcon: Icons.account_balance_wallet_rounded,
+    icon: LucideIcons.wallet,
+    selectedIcon: LucideIcons.wallet,
   ),
   relationships(
     id: 'relationships',
@@ -34,8 +35,8 @@ enum StrataModule {
     shortLabel: 'People',
     subtitle: 'Circles, warmth rings, memories & dates',
     routePath: '/relationships',
-    icon: Icons.people_outline_rounded,
-    selectedIcon: Icons.people_rounded,
+    icon: LucideIcons.users,
+    selectedIcon: LucideIcons.users,
   );
 
   const StrataModule({
@@ -56,8 +57,6 @@ enum StrataModule {
   final IconData icon;
   final IconData selectedIcon;
 
-  /// Resolves a module ID, seamlessly migrating v0.1.0 IDs (`focus`, `health`,
-  /// `people`) to v0.2.0 (`mind`, `body`, `relationships`).
   static StrataModule? fromId(String id) {
     final normalized = switch (id) {
       'focus' => 'mind',
@@ -91,24 +90,24 @@ const List<MiniModuleInfo> kPlannedMiniModules = [
     id: 'sleep',
     title: 'Sleep & Wind-Down',
     subtitle: 'Bedtime tracking linked to daily energy & focus',
-    icon: Icons.bedtime_outlined,
+    icon: LucideIcons.moon,
   ),
   MiniModuleInfo(
     id: 'workouts',
     title: 'Workouts & Movement',
     subtitle: 'Simple gym & walk logging tied to Body',
-    icon: Icons.fitness_center_rounded,
+    icon: LucideIcons.dumbbell,
   ),
   MiniModuleInfo(
     id: 'supplements',
     title: 'Supplements & Hydration',
     subtitle: 'Gentle daily water, meds & supplement nudges',
-    icon: Icons.water_drop_outlined,
+    icon: LucideIcons.droplets,
   ),
   MiniModuleInfo(
     id: 'home',
     title: 'Home & Maintenance',
     subtitle: 'Car, rent, chores & upkeep reminders',
-    icon: Icons.home_outlined,
+    icon: LucideIcons.house,
   ),
 ];

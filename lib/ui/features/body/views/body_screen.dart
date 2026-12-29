@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
@@ -48,7 +49,7 @@ class _BodyScreenState extends State<BodyScreen> {
           'Sample calculation: over 21 days averaging 2,060 kcal/day (2 untracked days excluded) while smoothed trend dropped 0.42 kg/week, estimated burn sits near 2,480 kcal/day. Live Health Connect syncing and food logging arrive in v0.4.0.',
         ),
         actions: [
-          FilledButton(
+          ShadButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Got it'),
           ),
@@ -69,6 +70,7 @@ class _BodyScreenState extends State<BodyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
     final palette = context.strataPalette;
     final selected = _points[_selectedIdx];
@@ -77,7 +79,7 @@ class _BodyScreenState extends State<BodyScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 34),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 34),
           children: [
             StrataStaggeredReveal(
               index: 0,
@@ -88,32 +90,31 @@ class _BodyScreenState extends State<BodyScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'BODY · PREVIEW (V0.4 NEXT)',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: palette.body,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              'BODY',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: palette.body,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const ShadBadge.outline(
+                              child: Text('Preview · v0.4 next'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text('Weight & Fuel',
                             style: theme.textTheme.headlineMedium),
                       ],
                     ),
                   ),
-                  OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      textStyle: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  ShadButton.outline(
+                    size: ShadButtonSize.sm,
+                    leading: const Icon(LucideIcons.info, size: 13),
                     onPressed: () => _showTdeeWhy(context),
-                    child: Text(
-                      'TDEE 2,480 · Why?',
-                      style: TextStyle(color: palette.body),
-                    ),
+                    child: const Text('TDEE 2,480'),
                   ),
                 ],
               ),
@@ -144,22 +145,8 @@ class _BodyScreenState extends State<BodyScreen> {
                           ],
                         ),
                         const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: palette.bodySoft,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            'Scale ${selected.$2.toStringAsFixed(1)} kg',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: palette.body,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        ShadBadge.secondary(
+                          child: Text('Scale ${selected.$2.toStringAsFixed(1)} kg'),
                         ),
                       ],
                     ),
@@ -186,7 +173,7 @@ class _BodyScreenState extends State<BodyScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataStaggeredReveal(
               index: 2,
               child: StrataCard(
@@ -198,7 +185,7 @@ class _BodyScreenState extends State<BodyScreen> {
                         StrataRingGauge(
                           progress: _calories / _calGoal,
                           color: palette.coral,
-                          trackColor: palette.cardAlt,
+                          trackColor: cs.muted,
                           size: 92,
                           label: '$calLeft',
                           sublabel: 'kcal left',
@@ -239,7 +226,7 @@ class _BodyScreenState extends State<BodyScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             StrataStaggeredReveal(
               index: 3,
               child: StrataCard(
@@ -264,15 +251,8 @@ class _BodyScreenState extends State<BodyScreen> {
                       children: [
                         for (final label in const ['Barcode', 'Vault', 'Maintain']) ...[
                           Expanded(
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 38),
-                                padding: EdgeInsets.zero,
-                                textStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                            child: ShadButton.outline(
+                              size: ShadButtonSize.sm,
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -313,7 +293,7 @@ class _MacroBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.strataPalette;
+    final cs = ShadTheme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -324,28 +304,25 @@ class _MacroBar extends StatelessWidget {
             Text(
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: palette.textPrimary,
+                    color: cs.foreground,
                     fontWeight: FontWeight.w600,
                   ),
             ),
           ],
         ),
         const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: progress),
-            duration: const Duration(milliseconds: 520),
-            curve: Curves.easeOutCubic,
-            builder: (context, v, _) {
-              return LinearProgressIndicator(
-                value: v,
-                minHeight: 7,
-                backgroundColor: palette.cardAlt,
-                valueColor: AlwaysStoppedAnimation<Color>(color),
-              );
-            },
-          ),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: progress),
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutCubic,
+          builder: (context, v, _) {
+            return ShadProgress(
+              value: v,
+              minHeight: 7,
+              backgroundColor: cs.muted,
+              color: color,
+            );
+          },
         ),
       ],
     );
@@ -365,17 +342,17 @@ class _MealTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = ShadTheme.of(context).colorScheme;
     final theme = Theme.of(context);
-    final palette = context.strataPalette;
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       onTap: onLog,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: palette.cardAlt,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: palette.border),
+          color: cs.muted.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: cs.border),
         ),
         child: Row(
           children: [
@@ -388,9 +365,15 @@ class _MealTile extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
-              '+ Log',
-              style: theme.textTheme.labelLarge?.copyWith(color: palette.body),
+            const ShadBadge.secondary(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.plus, size: 12),
+                  SizedBox(width: 4),
+                  Text('Log'),
+                ],
+              ),
             ),
           ],
         ),

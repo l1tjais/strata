@@ -1,12 +1,13 @@
 # Strata
 
-A lively, calm, local-first personal life OS for Android organized around **Today**, **Mind**, **Body**, **Money**, and **Relationships** — built to help you spend less time on screens and more time living.
+A calm, local-first personal life OS for Android built on **shadcn/ui** and organized around **Today**, **Mind**, **Body**, **Money**, and **Relationships** — designed to help you spend less time on screens and more time living.
 
-## Highlights in v0.3.0
+## Highlights in v0.3.5
+- Authentic **shadcn/ui** interface (`ShadTheme`, crisp cards, badges, buttons, inputs, switches, progress bars & segmented controls) paired with **Lucide** icons
+- **12 official shadcn/ui themes** (Zinc, Slate, Stone, Blue, Green, Rose — Light & Dark) with custom accent override & auto Day / Night switching
 - Living **Sunrise / Sunset layered horizon emblem** & adaptive Android launcher icon
 - Smooth 120Hz transitions, staggered card entrances, rolling KPI numbers & springy checkmarks
 - **Interactive finger-scrubbing graphs** (smooth Bézier curves, goal lines, haptics) across Body, Money & Mind
-- Elevated **6-step "Get to Know Me"** setup with rising horizon emblem & live theme preview
 - Complete working **Mind** pillar:
   - Live **Android Usage Access** screen-time tracking & top apps breakdown (100% local)
   - Live **Focus Session timer**, **5s Intention Pause Guard**, **PC / TV time logger**, and editable **Real-Life Menu**

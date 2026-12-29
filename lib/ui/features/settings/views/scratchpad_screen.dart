@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
-import '../../../core/theme/strata_themes.dart';
 import '../../../core/widgets/strata_card.dart';
 import '../../app_state/app_view_model.dart';
 
@@ -46,8 +46,8 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
+        final cs = ShadTheme.of(context).colorScheme;
         final theme = Theme.of(context);
-        final palette = context.strataPalette;
         final notes = widget.viewModel.scratchpadNotes;
 
         return Scaffold(
@@ -55,15 +55,17 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
             title: const Text('Wishlist & Bugs'),
             actions: [
               if (notes.isNotEmpty)
-                IconButton(
-                  tooltip: 'Copy all',
-                  onPressed: _copyAll,
-                  icon: const Icon(Icons.copy_rounded),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ShadIconButton.ghost(
+                    onPressed: _copyAll,
+                    icon: const Icon(LucideIcons.copy, size: 17),
+                  ),
                 ),
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
               Text(
                 'Jot down ideas or tiny annoyances while using Strata during your week, then copy and share them anytime.',
@@ -73,16 +75,14 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: ShadInput(
                       controller: _controller,
                       onSubmitted: (_) => _add(),
-                      decoration: const InputDecoration(
-                        hintText: 'Idea or bug note...',
-                      ),
+                      placeholder: const Text('Idea or bug note...'),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(
+                  ShadButton(
                     onPressed: _add,
                     child: const Text('Add'),
                   ),
@@ -91,7 +91,7 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
               const SizedBox(height: 18),
               if (notes.isEmpty)
                 StrataCard(
-                  backgroundColor: palette.cardAlt,
+                  backgroundColor: cs.muted.withValues(alpha: 0.45),
                   child: Text(
                     'Nothing jotted down yet.',
                     style: theme.textTheme.bodySmall,
@@ -102,7 +102,7 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
                   StrataCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     child: Row(
                       children: [
@@ -110,12 +110,12 @@ class _ScratchpadScreenState extends State<ScratchpadScreen> {
                           child: Text(
                             notes[i].text,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: palette.textPrimary,
+                              color: cs.foreground,
                             ),
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ShadIconButton.ghost(
+                          icon: const Icon(LucideIcons.x, size: 16),
                           onPressed: () =>
                               widget.viewModel.deleteScratchpadNote(notes[i].id),
                         ),
